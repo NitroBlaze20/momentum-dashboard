@@ -1327,6 +1327,59 @@ code,.mono{font-family:var(--mono)}
 .cd-link{background:none;border:0;padding:0;color:var(--pencil);cursor:pointer;font-size:12.5px}
 @media(max-width:640px){.cal-untracked{display:none}}
 
+/* ---- Goals: view switch + Kanban board ---- */
+.goals-views{display:inline-flex;gap:3px;padding:3px;margin:4px 0 14px;border:1px solid var(--edge-hi,#2b323a);border-radius:6px;background:var(--deep-2)}
+.gv-btn{background:none;border:0;color:var(--mist);font-family:var(--body);font-size:13px;padding:6px 12px;border-radius:4px;cursor:pointer}
+.gv-btn.on{background:rgba(111,211,255,.12);color:#fff}
+.kb-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.kb-toggle{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mist);cursor:pointer}
+.kb-toggle input{accent-color:var(--pencil);margin:0}
+.kb-hint{font-size:12px;color:var(--mist-dim)}
+.kb-board{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;align-items:flex-start}
+.kb-board::-webkit-scrollbar{height:8px}.kb-board::-webkit-scrollbar-thumb{background:#232a31;border-radius:99px}
+.kb-col{flex:0 0 288px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:12px 10px 10px;border-radius:10px;
+  background:color-mix(in srgb,var(--cc) 9%,#0d0f12);border:1px solid color-mix(in srgb,var(--cc) 22%,transparent)}
+.kb-head{display:flex;align-items:center;gap:8px;padding:0 4px 4px}
+.kb-name{font-size:13px;font-weight:600;color:#fff;background:color-mix(in srgb,var(--cc) 55%,#111);padding:3px 9px;border-radius:5px}
+.kb-count{font-family:var(--mono);font-size:12px;color:color-mix(in srgb,var(--cc) 70%,#fff)}
+.kb-done-ct{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--mist-dim)}
+.kb-list{display:flex;flex-direction:column;gap:7px;min-height:44px}
+.kb-card{position:relative;background:color-mix(in srgb,var(--cc) 14%,#13161a);border:1px solid color-mix(in srgb,var(--cc) 20%,#1d2228);border-radius:8px;
+  padding:10px 10px 9px;cursor:grab;transition:border-color .15s,transform .12s,box-shadow .15s;user-select:none}
+.kb-card:hover{border-color:color-mix(in srgb,var(--cc) 55%,#2b323a);box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
+.kb-card:focus-visible{outline:1.5px solid var(--pencil);outline-offset:2px}
+.kb-card.is-star{box-shadow:inset 2px 0 0 var(--pencil)}
+.kb-card.is-done{opacity:.5}.kb-card.is-done .kb-title{text-decoration:line-through}
+.kb-top{display:flex;align-items:flex-start;gap:8px}
+.kb-title{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+.kb-chk{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--cc) 50%,#5d6772);background:transparent;
+  color:#06080a;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.kb-chk:hover{border-color:var(--pencil)}
+.kb-chk.on{background:var(--pencil);border-color:var(--pencil)}
+.kb-star{flex:none;background:none;border:0;padding:0 2px;font-size:15px;line-height:1;color:var(--mist-dim);cursor:pointer;opacity:.5}
+.kb-card:hover .kb-star,.kb-star.on,.kb-star:focus-visible{opacity:1}
+.kb-star.on{color:var(--pencil)}
+.kb-meta{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0 26px}
+.kb-tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:4px;background:rgba(170,190,210,.08);color:var(--mist)}
+.kb-tag.dl.near{color:var(--amber);background:rgba(232,163,61,.1)}
+.kb-tag.dl.over{color:var(--red);background:rgba(255,93,93,.1)}
+.kb-subs{display:inline-flex;align-items:center;gap:6px;background:rgba(170,190,210,.08);border:0;border-radius:4px;padding:2px 7px;
+  font-family:var(--mono);font-size:10.5px;color:var(--mist);cursor:pointer}
+.kb-subs:hover{color:#fff}
+.kb-bar{width:34px;height:3px;border-radius:2px;background:#232a31;overflow:hidden}.kb-bar i{display:block;height:100%;background:var(--pencil)}
+.kb-add input,.kb-new{width:100%;background:transparent;border:1px dashed transparent;border-radius:6px;color:var(--mist);padding:8px 10px;
+  font-family:var(--body);font-size:13px;text-align:left;cursor:text}
+.kb-new{cursor:pointer}
+.kb-add input::placeholder{color:color-mix(in srgb,var(--cc) 60%,#8a94a0)}
+.kb-add input:hover,.kb-new:hover{background:rgba(255,255,255,.03)}
+.kb-add input:focus{outline:none;border-color:color-mix(in srgb,var(--cc) 50%,transparent);background:var(--deep-2);color:var(--text)}
+.kb-ghost{opacity:.35}.kb-chosen{cursor:grabbing}.kb-drag{transform:rotate(1.5deg);box-shadow:0 16px 30px -10px rgba(0,0,0,.9)}
+/* Board view uses the full width of the screen */
+.main:has(#p-goals.on #goals-body.kb-mode){max-width:none}
+#goals-body.kb-mode{margin-right:-4px}
+@media(max-width:760px){.kb-col{flex-basis:82vw}.kb-hint{display:none}.kb-star{opacity:1}}
+@media(prefers-reduced-motion:reduce){.kb-card{transition:none}.kb-drag{transform:none}}
+
 /* ---- Daily quote refresh ---- */
 .motiv-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .motiv-refresh[hidden]{display:none}
@@ -2054,6 +2107,10 @@ code,.mono{font-family:var(--mono)}
       <div class="eyebrow">Everything, contained</div>
       <h2 class="h2">Goals</h2>
       <p class="sub">Your whole board lives here. Star up to five to make them today's focus — that's the only decision that matters right now.</p>
+      <div class="goals-views" role="group" aria-label="Goals view">
+        <button class="gv-btn" data-goalsview="list" aria-pressed="true">☰ List</button>
+        <button class="gv-btn" data-goalsview="board" aria-pressed="false">▦ Board</button>
+      </div>
       <div class="cat-bar" id="cat-bar"></div>
       <div class="term-bar" id="term-bar"></div>
       <div id="goals-body"></div>
@@ -2952,6 +3009,11 @@ function renderGoals(){
   }).join('')+`<button class="term-chip fixed ${S.focusedOnly?'on':''}" data-focusedtoggle="1">★ Focused in Flywheel <span class="ct">${focusedCnt}</span></button>`;
 
   const body=$('#goals-body');
+  const board=S.goalsView==='board';
+  $$('[data-goalsview]').forEach(b=>{const on=b.dataset.goalsview===(board?'board':'list');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  bar.style.display=board?'none':'';
+  body.classList.toggle('kb-mode',board);
+  if(board){renderGoalBoard(body);initGoalSort();return;}
   const cats=S.activeCat==='all'?S.cats.map(c=>c.name):[S.activeCat];
   body.innerHTML=cats.map(cn=>{
     // 'roadmap' is a shortcut into the Roadmap category, not a real term — it filters by
@@ -3926,10 +3988,83 @@ function initSubSort(){
       }});
   });
 }
+/* ---------------- Goals: Kanban board ----------------
+   One column per category (same order as your categories), cards for each goal.
+   Drag cards up/down or across columns to reorder / change category; tap a card to edit;
+   ★ focuses it, ○ marks it done. Term + "Focused" filters apply; done goals are optional. */
+function kbCard(g){
+  const subs=g.subs||[],dc=subs.filter(x=>x.done).length;
+  const termLbl={short:'Short term',long:'Long term',fixed:'Fixed'}[g.term]||'';
+  let dl='';
+  if(g.deadline){const{cls,txt}=windowStatus(g);dl=`<span class="kb-tag dl ${cls}">◷ ${esc(txt)}</span>`;}
+  const prog=subs.length?`<button class="kb-subs" data-kb="subs" title="Open checklist"><span class="kb-bar"><i style="width:${Math.round(dc/subs.length*100)}%"></i></span>${dc}/${subs.length}</button>`:'';
+  const title=g.cat==='Roadmap'?sprintCleanTitle(g.title):g.title;
+  return `<div class="kb-card${g.done?' is-done':''}${g.star?' is-star':''}" data-id="${g.id}" tabindex="0" role="button" aria-label="Edit ${esc(title)}">
+    <div class="kb-top">
+      <button class="kb-chk${g.done?' on':''}" data-kb="done" aria-label="${g.done?'Mark not done':'Mark done'}">${g.done?'✓':''}</button>
+      <div class="kb-title">${esc(title)}</div>
+      <button class="kb-star${g.star?' on':''}" data-kb="star" aria-label="${g.star?'Remove from focus':'Focus on this'}">${g.star?'★':'☆'}</button>
+    </div>
+    ${(termLbl||dl||prog)?`<div class="kb-meta">${termLbl?`<span class="kb-tag t-${g.term}">${termLbl}</span>`:''}${dl}${prog}</div>`:''}
+  </div>`;
+}
+function renderGoalBoard(body){
+  const showDone=!!S.kbShowDone;
+  const pass=g=>(S.activeTerm==='all'||(S.activeTerm==='roadmap'?g.cat==='Roadmap':g.term===S.activeTerm))&&(!S.focusedOnly||g.star);
+  const cats=S.activeTerm==='roadmap'?['Roadmap']:S.cats.map(c=>c.name);
+  const doneTotal=S.goals.filter(g=>g.done&&pass(g)).length;
+  body.innerHTML=`<div class="kb-tools"><label class="kb-toggle"><input type="checkbox" data-kbshowdone${showDone?' checked':''}> Show done (${doneTotal})</label><span class="kb-hint">Drag cards between columns to move them · tap a card to edit</span></div>
+  <div class="kb-board">${cats.map(cn=>{
+    const items=S.goals.filter(g=>g.cat===cn&&pass(g));
+    const open=items.filter(g=>!g.done),done=items.filter(g=>g.done);
+    const shown=showDone?[...open,...done]:open;
+    const col=catColor(cn);
+    return `<section class="kb-col" style="--cc:${col}">
+      <header class="kb-head"><span class="kb-name">${esc(cn)}</span><span class="kb-count">${open.length}</span>${done.length?`<span class="kb-done-ct" title="Done">✓ ${done.length}</span>`:''}</header>
+      <div class="goal-list kb-list" data-cat="${esc(cn)}">${shown.map(kbCard).join('')}</div>
+      ${cn==='Roadmap'?'<button class="kb-new" data-newsprint>＋ Add sprint</button>'
+        :`<form class="kb-add" data-kbaddform="${esc(cn)}"><input data-kbadd="${esc(cn)}" placeholder="＋ New goal" aria-label="New goal in ${esc(cn)}" autocomplete="off"></form>`}
+    </section>`;}).join('')}</div>`;
+}
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-goalsview]');
+  if(v){S.goalsView=v.dataset.goalsview;render();save();return;}
+  const card=e.target.closest('.kb-card');if(!card)return;
+  const g=findGoal(card.dataset.id);if(!g)return;
+  const a=e.target.closest('[data-kb]');
+  e.stopPropagation();
+  if(!a){openGoalEditor(g.id);return;}
+  const k=a.dataset.kb;
+  if(k==='done'){g.done?(g.done=false):completeGoal(g);render();return;}
+  if(k==='star'){
+    if(!g.star&&S.goals.filter(x=>x.star&&!x.done).length>=5){toast('Five is the limit — that’s the point.');return;}
+    g.star=!g.star;if(g.star)autoLinkHealthGoal(g);render();return;}
+  if(k==='subs'){openGoals.add(String(g.id));S.goalsView='list';S.activeCat=g.cat;render();save();
+    setTimeout(()=>{const el=document.querySelector(`.goal[data-id="${g.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);return;}
+},true);
+document.addEventListener('keydown',e=>{
+  const card=e.target.closest&&e.target.closest('.kb-card');
+  if(card&&e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGoalEditor(card.dataset.id);}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest&&e.target.closest('[data-kbaddform]');if(!f)return;
+  e.preventDefault();
+  const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
+  S.goals.push({id:Date.now(),cat:f.dataset.kbaddform,title:v,done:false,star:false,deadline:null});
+  render();
+  const ni=document.querySelector(`[data-kbadd="${CSS.escape(f.dataset.kbaddform)}"]`);if(ni)ni.focus();
+});
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.matches&&e.target.matches('[data-kbshowdone]')){S.kbShowDone=e.target.checked;render();save();}
+});
 function initGoalSort(){
   if(!window.Sortable)return;
+  const board=S.goalsView==='board';
   document.querySelectorAll('#goals-body .goal-list').forEach(list=>{
-    Sortable.create(list,{group:'goals',handle:'.drag-handle',animation:150,
+    Sortable.create(list,board?{group:'goals',draggable:'.kb-card',animation:150,filter:'button,input',preventOnFilter:false,
+      delay:180,delayOnTouchOnly:true,fallbackTolerance:4,
+      ghostClass:'kb-ghost',chosenClass:'kb-chosen',dragClass:'kb-drag',onEnd:syncGoalOrder}
+     :{group:'goals',handle:'.drag-handle',animation:150,
       ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',dragClass:'sortable-drag',onEnd:syncGoalOrder});
   });
 }
@@ -3937,7 +4072,9 @@ function syncGoalOrder(){
   const order=[];
   document.querySelectorAll('#goals-body .goal-list').forEach(list=>{
     const cat=list.dataset.cat;
-    list.querySelectorAll('.goal').forEach(el=>{const g=findGoal(el.dataset.id);if(g){g.cat=cat;order.push(g);}});
+    list.querySelectorAll('.goal,.kb-card').forEach(el=>{const g=findGoal(el.dataset.id);if(g){
+      if(g.cat!==cat&&(g.cat==='Roadmap')!==(cat==='Roadmap'))toast(cat==='Roadmap'?'Moved to Roadmap — set its dates with ✎ to show it as a sprint.':'Moved out of Roadmap.');
+      g.cat=cat;order.push(g);}});
   });
   S.goals.forEach(g=>{if(order.indexOf(g)<0)order.push(g);});
   S.goals=order;render();
