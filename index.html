@@ -1327,6 +1327,12 @@ code,.mono{font-family:var(--mono)}
 .cd-link{background:none;border:0;padding:0;color:var(--pencil);cursor:pointer;font-size:12.5px}
 @media(max-width:640px){.cal-untracked{display:none}}
 
+/* ---- Daily quote refresh ---- */
+.motiv-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.motiv-refresh[hidden]{display:none}
+#motiv-quote.q-swap .motiv-text{animation:qSwap .35s ease}
+@keyframes qSwap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
 /* ---- Focus (Pomodoro) ---- */
 .pomo-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
 .pomo-grid>*{min-width:0}
@@ -1814,7 +1820,10 @@ code,.mono{font-family:var(--mono)}
       <div class="card glass motivation-card" id="motivation-card">
         <div class="card-head">
           <h3>❝ Daily Motivation</h3>
-          <button class="act" data-go="quotes">Write / manage →</button>
+          <span class="motiv-acts">
+            <button class="act motiv-refresh" data-act="quote-refresh" title="Show a different quote" aria-label="Show a different quote">↻ New quote</button>
+            <button class="act" data-go="quotes">Write / manage →</button>
+          </span>
         </div>
         <div id="motiv-quote"></div>
       </div>
@@ -2611,6 +2620,24 @@ function renderBadges(){
    then a different one tomorrow. Everything is composed and managed on the Quotes page. */
 function dateHash(str){let h=0;for(let i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))|0;}return Math.abs(h);}
 /* ---------------- QUOTES (daily motivation database) ---------------- */
+/* "↻ New quote": jumps to a different random quote (never the same one twice in a row,
+   and not one of the last few you've seen when there are enough). Remembered for the day. */
+function refreshQuote(){
+  const n=(S.quotes||[]).length;if(n<2)return;
+  const tk=todayKey();
+  const cur=S.quotePick&&S.quotePick.date===tk?S.quotePick.idx:dateHash(tk)%n;
+  const recent=(S.quotePick&&S.quotePick.date===tk&&Array.isArray(S.quotePick.seen)?S.quotePick.seen:[cur]).filter(i=>i<n);
+  let pool=[...Array(n).keys()].filter(i=>i!==cur&&!recent.includes(i));
+  if(!pool.length)pool=[...Array(n).keys()].filter(i=>i!==cur);
+  const idx=pool[Math.floor(Math.random()*pool.length)];
+  const seen=[...recent.filter(i=>i!==idx),idx].slice(-Math.max(1,Math.min(5,n-1)));
+  S.quotePick={date:tk,idx,seen};
+  const box=$('#motiv-quote');
+  if(box&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    box.classList.remove('q-swap');void box.offsetWidth;box.classList.add('q-swap');
+  }
+  renderMotivation();save();
+}
 function renderMotivation(){
   const box=$('#motiv-quote');if(!box)return;
   S.quotes=S.quotes||[];
@@ -2618,7 +2645,11 @@ function renderMotivation(){
     box.innerHTML=`<div class="empty">No quotes yet — write your first one on the Quotes page.</div>`;
     return;
   }
-  const idx=dateHash(todayKey())%S.quotes.length;
+  // Today's quote, unless you've refreshed it today: then the one you landed on stays for the rest of the day.
+  const tk=todayKey(),n=S.quotes.length;
+  const pick=S.quotePick&&S.quotePick.date===tk?S.quotePick.idx:null;
+  const idx=pick!=null&&pick>=0&&pick<n?pick:dateHash(tk)%n;
+  const btn=$('[data-act="quote-refresh"]');if(btn)btn.hidden=n<2;
   box.innerHTML=`<div class="motiv-text">"${esc(S.quotes[idx])}"</div>`;
 }
 const editingQuotes=new Set();
@@ -4071,6 +4102,7 @@ function go(v){
   render();
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-act="quote-refresh"]')){refreshQuote();return;}
   const editBtn=e.target.closest('[data-editgoal]');
   if(editBtn){e.stopPropagation();openGoalEditor(editBtn.dataset.editgoal);return;}
   if(e.target.closest('[data-newsprint]')){openGoalEditor(null,{newSprint:true});return;}
