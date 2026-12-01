@@ -2188,7 +2188,7 @@ code,.mono{font-family:var(--mono)}
           </div>
           <div class="card">
             <div class="card-head"><h3>Website blocker</h3><span class="blk-status" id="blk-status"></span></div>
-            <p class="pomo-note">These sites are blocked only while a <b>focus</b> block is running, and unblock automatically when it ends or you pause. Blocking needs the free Momentum Blocker browser extension (Chrome, Edge, Brave, Arc).</p>
+            <p class="pomo-note">These sites are blocked only while a <b>focus</b> block is running, and unblock automatically when it ends or you pause. Blocking needs the free Momentum Blocker browser extension (Chrome, Edge, Brave, Arc). Once installed, you can also click its 🎯 icon to start a focus block or <b>block with no timer</b> without opening Momentum.</p>
             <label class="pomo-toggle"><input type="checkbox" id="blk-on"> Block sites during focus</label>
             <textarea id="blk-sites" rows="6" spellcheck="false" placeholder="youtube.com&#10;instagram.com"></textarea>
             <div class="blk-presets">Add: <button data-blkadd="social">Social</button><button data-blkadd="video">Video</button><button data-blkadd="news">News</button><button data-blkadd="shop">Shopping</button></div>
@@ -5763,7 +5763,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- blocker extension download (built here, locked to this app's address) ---------- */
-const BLOCKER_VERSION='1.1.0';
+const BLOCKER_VERSION='1.2.0';
 function blockerFiles(){
   const origin=location.origin;
   const match=origin==='null'||location.protocol==='file:'?'file:///*':origin+'/*';
@@ -5772,7 +5772,7 @@ function blockerFiles(){
     description:'🎯 Blocks distracting sites only while a Momentum focus block is running. Unblocks itself when the block ends.',
     icons:{16:'icons/16.png',32:'icons/32.png',48:'icons/48.png',128:'icons/128.png'},
     action:{default_title:'Momentum Focus Blocker',default_popup:'popup.html',default_icon:{16:'icons/16.png',32:'icons/32.png'}},
-    permissions:['declarativeNetRequest','storage','alarms','tabs'],host_permissions:['<all_urls>'],
+    permissions:['declarativeNetRequest','storage','alarms','tabs','notifications'],host_permissions:['<all_urls>'],
     background:{service_worker:'background.js'},
     content_scripts:[{matches:[match],js:['bridge.js'],run_at:'document_start'}],
     web_accessible_resources:[{resources:['blocked.html','blocked.js','style.css','icons/128.png'],matches:['<all_urls>']}]};
@@ -5791,38 +5791,82 @@ window.addEventListener('message',e=>{
 });
 window.postMessage({source:'momentum-blocker',type:'pong',version:'${V}'},'*');
 `;
-  const bg=`// Momentum Focus Blocker — blocks listed sites only between focus start and its end time.
+  const bg=`// Momentum Focus Blocker
+// Blocks your list of sites while focus mode is on. Focus can be started three ways:
+//   • from Momentum's timer (source 'app')      — ends when the app's block ends or is paused
+//   • from this popup with a timer (source 'popup', mode 'timer')
+//   • from this popup with no timer  (source 'popup', mode 'manual') — on until you turn it off
 const OK=/^[a-z0-9-]+(\\.[a-z0-9-]+)+$/;
+const DEFAULT_SITES=['youtube.com','instagram.com','tiktok.com','reddit.com','x.com','twitter.com','facebook.com','netflix.com'];
 async function clearRules(){const r=await chrome.declarativeNetRequest.getDynamicRules();if(r.length)await chrome.declarativeNetRequest.updateDynamicRules({removeRuleIds:r.map(x=>x.id)});}
 function hostOf(url){try{return new URL(url).hostname.replace(/^www\\./,'');}catch(e){return '';}}
 function hostMatch(url,sites){const h=hostOf(url);return !!h&&sites.some(s=>h===s||h.endsWith('.'+s));}
-function badge(on){chrome.action.setBadgeText({text:on?'ON':''});chrome.action.setBadgeBackgroundColor({color:'#0ea5e9'});}
-async function apply(st){
+function badge(on,manual){chrome.action.setBadgeText({text:on?(manual?'∞':'ON'):''});chrome.action.setBadgeBackgroundColor({color:manual?'#16a34a':'#0ea5e9'});}
+function clean(list){return [...new Set((list||[]).map(s=>String(s).toLowerCase().trim()).filter(s=>OK.test(s)))].slice(0,300);}
+async function getSettings(){const {settings}=await chrome.storage.local.get('settings');return Object.assign({sites:DEFAULT_SITES,quotes:[],appUrl:'',lastMin:25},settings||{});}
+async function setSettings(patch){const cur=await getSettings();await chrome.storage.local.set({settings:Object.assign(cur,patch)});}
+async function getState(){return (await chrome.storage.local.get('state')).state||{active:false};}
+function isOn(st){return !!(st&&st.active&&(st.mode==='manual'||st.until>Date.now()));}
+async function stop(){
+  await chrome.alarms.clear('end');await clearRules();
+  await chrome.storage.local.set({state:{active:false,lastEnd:Date.now()}});badge(false);
+}
+async function start(st,fresh){
   await chrome.alarms.clear('end');
   await clearRules();
   const now=Date.now();
-  if(!st||!st.active||!(st.until>now)){await chrome.storage.local.set({state:{active:false,lastEnd:now}});badge(false);return;}
-  const sites=[...new Set((st.sites||[]).map(s=>String(s).toLowerCase().trim()).filter(s=>OK.test(s)))].slice(0,300);
-  if(!sites.length){await chrome.storage.local.set({state:{active:false}});badge(false);return;}
+  const manual=st.mode==='manual';
+  if(!manual&&!(st.until>now))return stop();
+  const sites=clean(st.sites);
+  if(!sites.length)return stop();
   const page='chrome-extension://'+chrome.runtime.id+'/blocked.html?site=\\\\1';
   await chrome.declarativeNetRequest.updateDynamicRules({addRules:sites.map((s,i)=>({id:i+1,priority:1,
     action:{type:'redirect',redirect:{regexSubstitution:page}},
     condition:{regexFilter:'^https?://(?:www\\\\.)?([^/?#:]+).*$',requestDomains:[s],resourceTypes:['main_frame']}}))});
-  const prev=(await chrome.storage.local.get('state')).state||{};
-  await chrome.storage.local.set({state:{active:true,until:st.until,sites,label:st.label||'',quotes:(st.quotes&&st.quotes.length?st.quotes:prev.quotes)||[],
-    started:prev.active?prev.started:now,blockedCount:prev.active?(prev.blockedCount||0):0}});
-  chrome.alarms.create('end',{when:st.until});
-  badge(true);
+  const prev=await getState();
+  const keep=!fresh&&isOn(prev);
+  const set=await getSettings();
+  await chrome.storage.local.set({state:{active:true,mode:manual?'manual':'timer',source:st.source||'popup',until:manual?0:st.until,sites,
+    label:st.label||'',quotes:(st.quotes&&st.quotes.length?st.quotes:set.quotes)||[],
+    started:keep?prev.started:now,blockedCount:keep?(prev.blockedCount||0):0}});
+  if(!manual)chrome.alarms.create('end',{when:st.until});
+  badge(true,manual);
   const tabs=await chrome.tabs.query({});
   for(const t of tabs){if(t.url&&hostMatch(t.url,sites))chrome.tabs.update(t.id,{url:chrome.runtime.getURL('blocked.html')+'?site='+encodeURIComponent(hostOf(t.url))});}
 }
-chrome.runtime.onMessage.addListener((m,sender,reply)=>{
-  if(m&&m.type==='focus'){apply(m).then(()=>reply({ok:true}));return true;}
-  if(m&&m.type==='blockedHit'){chrome.storage.local.get('state').then(({state})=>{if(state&&state.active){state.blockedCount=(state.blockedCount||0)+1;chrome.storage.local.set({state});}});}
+async function onMsg(m,sender){
+  if(m.type==='focus'){                                   // from the Momentum page
+    const patch={};
+    if(Array.isArray(m.sites))patch.sites=clean(m.sites);
+    if(Array.isArray(m.quotes)&&m.quotes.length)patch.quotes=m.quotes;
+    if(sender&&sender.tab&&sender.tab.url){try{const u=new URL(sender.tab.url);patch.appUrl=u.origin+u.pathname;}catch(e){}}
+    await setSettings(patch);
+    const cur=await getState();
+    if(m.active){const fresh=!(isOn(cur)&&cur.source==='app');return start({mode:'timer',source:'app',until:m.until,sites:m.sites,label:m.label,quotes:m.quotes},fresh);}
+    if(isOn(cur)&&cur.source==='app')return stop();      // a popup session keeps running
+    return;
+  }
+  const set=await getSettings();
+  if(m.type==='start'){const min=Math.min(240,Math.max(1,Math.round(+m.minutes||25)));await setSettings({lastMin:min});
+    return start({mode:'timer',source:'popup',until:Date.now()+min*60000,sites:set.sites,label:m.label||'',quotes:set.quotes},true);}
+  if(m.type==='manual')return start({mode:'manual',source:'popup',sites:set.sites,label:m.label||'',quotes:set.quotes},true);
+  if(m.type==='extend'){const st=await getState();if(isOn(st)&&st.mode==='timer'){st.until+=Math.round(+m.minutes||5)*60000;await chrome.storage.local.set({state:st});chrome.alarms.create('end',{when:st.until});}return;}
+  if(m.type==='stop')return stop();
+  if(m.type==='blockedHit'){const st=await getState();if(st.active){st.blockedCount=(st.blockedCount||0)+1;await chrome.storage.local.set({state:st});}}
+}
+chrome.runtime.onMessage.addListener((m,sender,reply)=>{if(!m||!m.type)return;onMsg(m,sender).then(()=>reply({ok:true}),()=>reply({ok:false}));return true;});
+chrome.alarms.onAlarm.addListener(async a=>{
+  if(a.name!=='end')return;
+  const st=await getState();
+  if(st.active&&st.source==='popup'&&st.mode==='timer'){
+    const min=Math.round((st.until-(st.started||st.until))/60000);
+    chrome.notifications.create('done-'+Date.now(),{type:'basic',iconUrl:'icons/128.png',title:'🎉 Focus block done — take a break',
+      message:(min?min+' min of focus':'Focus block finished')+(st.label?' on '+st.label:'')+'. Your sites are unblocked. Stand up, drink water, look away from the screen.',priority:1});
+  }
+  stop();
 });
-chrome.alarms.onAlarm.addListener(a=>{if(a.name==='end')apply({active:false});});
-chrome.runtime.onStartup.addListener(async()=>{const {state}=await chrome.storage.local.get('state');apply(state&&state.until>Date.now()?state:{active:false});});
-chrome.runtime.onInstalled.addListener(()=>apply({active:false}));
+chrome.runtime.onStartup.addListener(async()=>{const st=await getState();if(isOn(st))start(st,false);else stop();});
+chrome.runtime.onInstalled.addListener(async()=>{const st=await getState();if(isOn(st))start(st,false);else stop();});
 `;
   const css=`:root{--bg:#07080a;--card:#0f1216;--edge:#1f252c;--text:#eef1f4;--mist:#a3acb7;--dim:#6b7580;--cy:#6fd3ff;--gr:#4ade80}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -5872,6 +5916,30 @@ blockquote{margin:6px auto 22px;max-width:400px;padding:14px 16px;border-left:2p
 .pop-sites{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .pop-sites span{font-size:11px;color:var(--mist);background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:6px;padding:2px 7px}
 .pop-note{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.5}
+.pop{width:300px}
+.pp-lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin:2px 0 8px}
+.pp-durs{display:grid;grid-template-columns:repeat(4,1fr) 64px;gap:6px;margin-bottom:8px}
+.pp-d{appearance:none;border:1px solid var(--edge);background:transparent;color:var(--text);border-radius:8px;padding:8px 0;font:500 13px/1 inherit;cursor:pointer}
+.pp-d:hover{border-color:rgba(111,211,255,.5)}
+.pp-d.on{background:rgba(111,211,255,.14);border-color:rgba(111,211,255,.6);color:#fff}
+.pp-custom input,.pp-in{width:100%;background:#0d1014;border:1px solid var(--edge);border-radius:8px;color:var(--text);padding:8px 9px;font:13px/1 inherit}
+.pp-custom input{text-align:center;padding:8px 4px}
+.pp-custom input:focus,.pp-in:focus{outline:none;border-color:var(--cy)}
+.pp-in{margin-bottom:10px}
+.btn.wide{width:100%;padding:11px 14px}
+.pp-or{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--dim);font-size:11px}
+.pp-or::before,.pp-or::after{content:"";flex:1;height:1px;background:var(--edge)}
+.pp-foot{font-size:11.5px;color:var(--dim);margin-top:12px;text-align:center}
+.pp-foot a{color:var(--cy);text-decoration:none}
+.pp-sub{font-size:11px;color:var(--dim);margin:-2px 0 10px}
+.pp-row{display:flex;gap:8px;margin-top:12px}.pp-row .btn{flex:1}
+.btn.stop{border-color:rgba(255,107,107,.4);color:#ffb4b4}
+.btn.stop:hover{background:rgba(255,107,107,.08);border-color:#ff6b6b}
+.pill.on.man{color:var(--gr);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.06)}
+body.manual .fl{stroke:var(--gr);animation:pulse 2.4s ease-in-out infinite}
+body.manual .eyebrow{color:var(--gr)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){body.manual .fl{animation:none}}
 `;
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🎯 Focus mode</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="style.css"></head>
@@ -5879,7 +5947,7 @@ blockquote{margin:6px auto 22px;max-width:400px;padding:14px 16px;border-left:2p
   <div class="emoji" id="emoji">🎯</div>
   <div class="eyebrow mono" id="eyebrow">Momentum · Focus mode</div>
   <h1 id="h">Stay in the zone.</h1>
-  <p class="lead" id="lead"><b id="site">This site</b> is paused until your focus block ends.</p>
+  <p class="lead" id="lead"><b id="site">This site</b> is paused while focus mode is on.</p>
   <div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="54"/><circle class="fl" id="arc" cx="60" cy="60" r="54"/></svg>
     <div class="c"><div class="time mono" id="t">--:--</div><div class="left mono" id="tl">remaining</div></div></div>
   <div class="chips" id="chips"></div>
@@ -5898,47 +5966,95 @@ chrome.runtime.sendMessage({type:'blockedHit'},()=>void chrome.runtime.lastError
 async function load(){st=(await chrome.storage.local.get('state')).state||null;render();}
 function render(){
   const now=Date.now();
-  if(!st||!st.active||st.until<=now){
+  const manual=st&&st.active&&st.mode==='manual';
+  if(!st||!st.active||(!manual&&st.until<=now)){
     document.body.classList.add('done');$('emoji').textContent='🎉';$('eyebrow').textContent='Momentum · Focus block complete';
     $('h').textContent='Nice work — break time.';$('lead').innerHTML=site?'<b></b> is available again. Take a real break first.':'Your sites are available again.';
     if(site)$('lead').querySelector('b').textContent=site;
     $('t').textContent='00:00';$('tl').textContent='done';$('arc').style.strokeDashoffset=0;
     $('back').textContent='Close tab';$('back').onclick=()=>window.close();$('cont').hidden=!site;
     document.title='🎉 Focus block complete';$('foot').textContent='';return;}
-  const left=st.until-now,total=Math.max(left,st.until-(st.started||now));
-  $('t').textContent=fmt(left);$('arc').style.strokeDashoffset=C*(1-left/total);
-  document.title='🎯 '+fmt(left)+' left · Focus mode';
-  const end=new Date(st.until).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  document.body.classList.remove('done');document.body.classList.toggle('manual',!!manual);
+  let end='';
+  if(manual){
+    const up=now-(st.started||now),h=Math.floor(up/3600000);
+    $('t').textContent=(h?h+':':'')+fmt(up%3600000);$('tl').textContent='focused';$('arc').style.strokeDashoffset=0;
+    $('emoji').textContent='🛡️';$('eyebrow').textContent='Momentum · Focus mode on';
+    document.title='🛡️ Focus mode on';
+  }else{
+    const left=st.until-now,total=Math.max(left,st.until-(st.started||now));
+    $('t').textContent=fmt(left);$('tl').textContent='remaining';$('arc').style.strokeDashoffset=C*(1-left/total);
+    document.title='🎯 '+fmt(left)+' left · Focus mode';
+    end=new Date(st.until).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }
   const chips=[];
   if(st.label)chips.push('<span class="chip">Focusing on <b></b></span>');
   chips.push('<span class="chip">'+(st.sites||[]).length+' sites paused</span>');
   if(st.blockedCount)chips.push('<span class="chip">🛡️ '+st.blockedCount+' distraction'+(st.blockedCount===1?'':'s')+' blocked</span>');
   if($('chips').dataset.k!==chips.join('')){$('chips').innerHTML=chips.join('');$('chips').dataset.k=chips.join('');if(st.label)$('chips').querySelector('b').textContent=st.label;}
   if(!quoteShown&&st.quotes&&st.quotes.length){const q=st.quotes[Math.floor(Math.random()*st.quotes.length)];$('q').textContent='“'+q+'”';$('q').hidden=false;quoteShown=true;}
-  $('foot').textContent='Unblocks automatically at '+end;
+  $('foot').textContent=manual?'No timer — turn it off from the 🎯 extension button when you are done.':'Unblocks automatically at '+end;
 }
 chrome.storage.onChanged.addListener(c=>{if(c.state){st=c.state.newValue;render();}});
 load();setInterval(render,1000);
 `;
   const pop=`<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body class="pop">
-<div class="pop-h"><span class="e" id="e">🎯</span><div><div class="t">Momentum Focus Blocker</div><div class="s mono">v${V}</div></div></div>
-<span class="pill" id="pill"><i></i><span id="ps">Idle</span></span>
+<div class="pop-h"><span class="e" id="e">🎯</span><div><div class="t">Momentum Focus</div><div class="s mono">Focus blocker · v${V}</div></div></div>
 <div id="body"></div><script src="popup.js"><\/script></body></html>`;
-  const popjs=`function fmt(ms){const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
-const b=document.getElementById('body');
-async function r(){const {state:s}=(await chrome.storage.local.get('state'));const on=s&&s.active&&s.until>Date.now();
-  document.getElementById('pill').classList.toggle('on',!!on);document.getElementById('ps').textContent=on?'Blocking now':'Idle';
-  document.getElementById('e').textContent=on?'🎯':'😌';
-  if(!on){b.innerHTML='<p class="pop-note">Nothing is blocked right now. Start a focus block in Momentum and your list is blocked until it ends.</p>';return;}
-  const end=new Date(s.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  b.innerHTML='<div class="pop-time mono">'+fmt(s.until-Date.now())+'</div>'
-   +'<div class="pop-row"><span>Ends at</span><b>'+end+'</b></div>'
-   +(s.label?'<div class="pop-row"><span>Focusing on</span><b class="lbl"></b></div>':'')
-   +'<div class="pop-row"><span>Distractions blocked</span><b>'+(s.blockedCount||0)+'</b></div>'
-   +'<div class="pop-sites">'+(s.sites||[]).slice(0,18).map(x=>'<span>'+x.replace(/[<>&]/g,'')+'</span>').join('')+'</div>'
-   +'<p class="pop-note">Pause or stop the timer in Momentum to unblock.</p>';
-  const l=b.querySelector('.lbl');if(l)l.textContent=s.label;}
-r();setInterval(r,1000);
+  const popjs=`const $=id=>document.getElementById(id);
+function fmt(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0');}
+function send(m){return new Promise(r=>chrome.runtime.sendMessage(m,x=>{void chrome.runtime.lastError;r(x);}));}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+let st={},set={},key='',dur=25;
+async function load(){const d=await chrome.storage.local.get(['state','settings']);st=d.state||{};set=Object.assign({sites:['youtube.com','instagram.com','tiktok.com','reddit.com','x.com','twitter.com','facebook.com','netflix.com'],lastMin:25},d.settings||{});if(!key)dur=set.lastMin||25;render();}
+function mode(){if(!st.active)return 'idle';if(st.mode==='manual')return 'manual';return st.until>Date.now()?(st.source==='app'?'app':'timer'):'idle';}
+function idleHTML(){
+  const n=(set.sites||[]).length;
+  return '<div class="pp-lbl">Start a focus block</div>'
+   +'<div class="pp-durs">'+[15,25,50,90].map(x=>'<button class="pp-d'+(x===dur?' on':'')+'" data-min="'+x+'">'+x+'</button>').join('')
+   +'<label class="pp-custom"><input id="cmin" type="number" min="1" max="240" placeholder="min" value="'+([15,25,50,90].includes(dur)?'':dur)+'"></label></div>'
+   +'<input id="lbl" class="pp-in" placeholder="Focusing on… (optional)" maxlength="80">'
+   +'<button class="btn primary wide" id="go">▶ Start '+dur+'-min focus</button>'
+   +'<div class="pp-or"><span>or</span></div>'
+   +'<button class="btn wide" id="man">🛡️ Block now — no timer</button>'
+   +'<div class="pp-foot">'+n+' site'+(n===1?'':'s')+' on your list · '+(set.appUrl?'<a href="#" id="edit">Edit in Momentum</a>':'edit them in Momentum → Focus')+'</div>';
+}
+function onHTML(m){
+  const head=m==='manual'?'<span class="pill on man"><i></i>Focus mode on · no timer</span>':'<span class="pill on"><i></i>'+(m==='app'?'Running from Momentum':'Blocking now')+'</span>';
+  return head+'<div class="pop-time mono" id="tm">--:--</div><div class="pp-sub mono" id="tsub"></div>'
+   +(st.label?'<div class="pop-row"><span>Focusing on</span><b>'+esc(st.label)+'</b></div>':'')
+   +'<div class="pop-row"><span>Distractions blocked</span><b id="hits">'+(st.blockedCount||0)+'</b></div>'
+   +'<div class="pop-sites">'+(st.sites||[]).slice(0,18).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'
+   +(m==='app'?'<p class="pop-note">This block was started in Momentum — pause it there to unblock.</p>'+(set.appUrl?'<button class="btn wide" id="open">Open Momentum</button>':'')
+     :'<div class="pp-row">'+(m==='timer'?'<button class="btn" id="ext">+5 min</button>':'')+'<button class="btn stop" id="stop">■ '+(m==='manual'?'Turn off':'Stop')+'</button></div>');
+}
+function render(){
+  const m=mode(),k=m+'|'+(st.label||'')+'|'+(st.sites||[]).length+'|'+(m==='idle'?dur+'|'+(set.sites||[]).length:'');
+  document.getElementById('e').textContent=m==='manual'?'🛡️':m==='idle'?'🎯':'🎯';
+  if(k!==key){key=k;const b=$('body');const keepLbl=$('lbl')&&$('lbl').value;b.innerHTML=m==='idle'?idleHTML():onHTML(m);if(keepLbl&&$('lbl'))$('lbl').value=keepLbl;wire(m);}
+  if(m!=='idle'){
+    const now=Date.now();
+    if(m==='manual'){$('tm').textContent=fmt(now-(st.started||now));$('tsub').textContent='focused so far';}
+    else{$('tm').textContent=fmt(st.until-now);$('tsub').textContent='left · ends '+new Date(st.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+    if($('hits'))$('hits').textContent=st.blockedCount||0;
+  }
+}
+function wire(m){
+  if(m==='idle'){
+    document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{dur=+b.dataset.min;key='';render();});
+    $('cmin').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=240){dur=v;document.querySelectorAll('.pp-d').forEach(b=>b.classList.remove('on'));$('go').textContent='▶ Start '+v+'-min focus';}};
+    $('go').onclick=async()=>{await send({type:'start',minutes:dur,label:$('lbl').value.trim()});key='';load();};
+    $('man').onclick=async()=>{await send({type:'manual',label:$('lbl').value.trim()});key='';load();};
+    $('lbl').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
+    const ed=$('edit');if(ed)ed.onclick=e=>{e.preventDefault();chrome.tabs.create({url:set.appUrl});};
+  }else{
+    const s=$('stop');if(s)s.onclick=async()=>{await send({type:'stop'});key='';load();};
+    const x=$('ext');if(x)x.onclick=async()=>{await send({type:'extend',minutes:5});load();};
+    const o=$('open');if(o)o.onclick=()=>chrome.tabs.create({url:set.appUrl});
+  }
+}
+chrome.storage.onChanged.addListener(c=>{if(c.state)st=c.state.newValue||{};if(c.settings)set=Object.assign(set,c.settings.newValue||{});render();});
+load();setInterval(render,1000);
 `;
   return {'momentum-blocker/manifest.json':JSON.stringify(manifest,null,2),'momentum-blocker/bridge.js':bridge,'momentum-blocker/background.js':bg,
     'momentum-blocker/blocked.html':html,'momentum-blocker/blocked.js':bjs,'momentum-blocker/style.css':css,'momentum-blocker/popup.html':pop,'momentum-blocker/popup.js':popjs};
