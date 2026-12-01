@@ -8,6 +8,14 @@
 <meta name="theme-color" content="#08090b">
 <meta name="darkreader-lock">
 <title>Momentum — Second Brain</title>
+<!-- Installable app (Add to Home Screen) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Momentum">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400;500&display=swap');
 
@@ -1327,6 +1335,19 @@ code,.mono{font-family:var(--mono)}
 .cd-link{background:none;border:0;padding:0;color:var(--pencil);cursor:pointer;font-size:12.5px}
 @media(max-width:640px){.cal-untracked{display:none}}
 
+/* ---- Installable app ---- */
+.install-hint{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 12px 12px 14px;border:1px solid rgba(111,211,255,.35);border-radius:10px;
+  background:linear-gradient(180deg,rgba(111,211,255,.08),rgba(111,211,255,.03))}
+.install-hint[hidden]{display:none}
+.install-hint img{border-radius:9px;flex:none}
+.ih-txt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mist);line-height:1.4}
+.ih-txt b{color:var(--text);font-weight:600}
+.ih-share{display:inline-block;color:var(--pencil);font-weight:600}
+.ih-x{background:none;border:0;color:var(--mist-dim);font-size:14px;padding:8px;cursor:pointer;min-width:36px;min-height:36px}
+/* Running as an installed app: feel native */
+html.standalone body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html.standalone input,html.standalone textarea,html.standalone [contenteditable]{-webkit-user-select:text;user-select:text}
+
 /* ---- Goals: view switch + Kanban board ---- */
 .goals-views{display:inline-flex;gap:3px;padding:3px;margin:4px 0 14px;border:1px solid var(--edge-hi,#2b323a);border-radius:6px;background:var(--deep-2)}
 .gv-btn{background:none;border:0;color:var(--mist);font-family:var(--body);font-size:13px;padding:6px 12px;border-radius:4px;cursor:pointer}
@@ -1870,6 +1891,11 @@ code,.mono{font-family:var(--mono)}
         <div class="ground" id="greet-ground"></div>
       </div>
       <div id="hero-countdown"></div>
+      <div class="install-hint" id="install-hint" hidden>
+        <img src="apple-touch-icon.png" alt="" width="40" height="40">
+        <div class="ih-txt"><b>Get Momentum as an app</b><span>Tap <span class="ih-share" aria-label="Share">⬆︎</span> Share, then <b>Add to Home Screen</b>.</span></div>
+        <button class="ih-x" id="install-hint-x" aria-label="Dismiss">✕</button>
+      </div>
       <div class="card glass motivation-card" id="motivation-card">
         <div class="card-head">
           <h3>❝ Daily Motivation</h3>
@@ -5415,6 +5441,25 @@ async function bootApp(){
   render();
   if(!window.Sortable)window.addEventListener('load',()=>render());
   subscribeRealtime();
+  pwaAfterBoot();
+}
+/* ---------------- Installable app (PWA) ---------------- */
+const IS_STANDALONE=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+if(IS_STANDALONE)document.documentElement.classList.add('standalone');
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='go'&&e.data.view&&typeof go==='function')go(e.data.view);});
+}
+function pwaAfterBoot(){
+  // home-screen shortcuts open a page directly, e.g. ./#focus
+  const h=(location.hash||'').slice(1);
+  if(h&&document.getElementById('p-'+h)){go(h);history.replaceState(null,'',location.pathname+location.search);}
+  // iPhone/iPad in Safari, not yet installed: offer it once (dismissible)
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let dismissed=false;try{dismissed=localStorage.getItem('momentum:installHint')==='x';}catch(_){}
+  const hint=$('#install-hint');
+  if(hint&&ios&&!IS_STANDALONE&&!dismissed)hint.hidden=false;
+  const x=$('#install-hint-x');if(x)x.onclick=()=>{hint.hidden=true;try{localStorage.setItem('momentum:installHint','x');}catch(_){}};
 }
 
 let realtimeChannel=null;
@@ -5540,7 +5585,13 @@ const POMO_NAMES={focus:'Focus',short:'Short break',long:'Long break'};
 
 /* ---------- notifications, sound, confetti ---------- */
 function pomoNotify(title,body){
-  try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(title,{body,tag:'momentum-pomo',renotify:true});n.onclick=()=>{window.focus();go('focus');n.close();};}}catch(_){}
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const opts={body,tag:'momentum-pomo',renotify:true,icon:'icon-192.png',badge:'icon-192.png',data:{view:'focus',url:'./#focus'}};
+    // iPhone home-screen apps (and Android) only allow notifications through the service worker
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{});return;}
+    const n=new Notification(title,opts);n.onclick=()=>{window.focus();go('focus');n.close();};
+  }catch(_){}
 }
 function pomoAskPermission(){
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>renderFocus());}catch(_){}
