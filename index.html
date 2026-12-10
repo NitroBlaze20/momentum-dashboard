@@ -1400,6 +1400,70 @@ html.standalone input,html.standalone textarea,html.standalone [contenteditable]
 #goals-body.kb-mode{margin-right:-4px}
 @media(max-width:760px){.kb-col{flex-basis:82vw}.kb-hint{display:none}.kb-star{opacity:1}}
 @media(prefers-reduced-motion:reduce){.kb-card{transition:none}.kb-drag{transform:none}}
+/* ---- Kanban: multi-select ---- */
+.kb-tools .kb-hint{flex:1}
+.kb-selbtn{background:transparent;border:1px solid var(--edge-hi);color:var(--mist);border-radius:6px;padding:5px 10px;font:500 12.5px var(--body);cursor:pointer}
+.kb-selbtn:hover{color:#fff;border-color:var(--pencil)}
+.kb-selbtn.on{background:rgba(111,211,255,.12);border-color:var(--pencil);color:#fff}
+.kb-card.is-sel{border-color:var(--pencil);box-shadow:0 0 0 1.5px var(--pencil),0 8px 20px -12px rgba(0,0,0,.8);background:color-mix(in srgb,var(--pencil) 12%,color-mix(in srgb,var(--cc) 14%,#13161a))}
+.kb-card.is-sel::after{content:"✓";position:absolute;top:-7px;left:-7px;width:18px;height:18px;border-radius:50%;background:var(--pencil);color:#06080a;
+  font:700 11px/18px var(--body);text-align:center;box-shadow:0 0 0 2px var(--deep,#0b0d10)}
+#goals-body.kb-selecting .kb-card{cursor:pointer}
+.kb-card.kb-carried{opacity:.25;transform:scale(.97)}
+.kb-card[data-carry]::before{content:attr(data-carry);position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;
+  background:var(--pencil);color:#06080a;font:700 12px/22px var(--mono);text-align:center;z-index:2}
+.kb-board{position:relative}
+.kb-marquee{position:fixed;z-index:200;pointer-events:none;border:1px solid var(--pencil);background:rgba(111,211,255,.10);border-radius:3px}
+body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
+.kb-selbar{position:fixed;left:50%;bottom:22px;z-index:120;transform:translate(-50%,140%);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);
+  padding:8px 8px 8px 14px;border-radius:12px;background:rgba(14,17,21,.97);border:1px solid var(--edge-hi);
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.9),0 0 0 1px rgba(111,211,255,.08);backdrop-filter:blur(10px);
+  transition:transform .22s ease,opacity .18s ease}
+.kb-selbar.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.kb-sel-n{font:500 13px var(--body);color:var(--mist);margin-right:6px;white-space:nowrap}.kb-sel-n b{color:#fff;font-family:var(--mono)}
+.kb-selbar button,.kb-selbar select{background:rgba(170,190,210,.07);border:1px solid var(--edge);color:var(--text);border-radius:8px;
+  padding:7px 11px;font:500 13px var(--body);cursor:pointer;white-space:nowrap}
+.kb-selbar button:hover,.kb-selbar select:hover{border-color:var(--pencil);color:#fff}
+.kb-selbar button.danger:hover{border-color:var(--red);color:var(--red)}
+.kb-sel-move{display:flex;align-items:center;gap:6px;font:500 12px var(--body);color:var(--mist-dim)}
+.kb-selbar select{padding:7px 8px;color-scheme:dark}
+.kb-sel-x{width:32px;padding:7px 0!important;text-align:center}
+@media(max-width:760px){
+  .kb-selbar{bottom:calc(74px + env(safe-area-inset-bottom,0px));gap:5px;padding:8px;border-radius:12px;width:calc(100vw - 20px)}
+  .kb-sel-n{width:100%;text-align:center;margin:0 0 2px}
+  .kb-sel-move span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.kb-selbar{transition:none}}
+
+/* ---- Sidebar collapse button + collapsed rail on desktop ---- */
+.side{position:sticky}
+.side-toggle{position:absolute;top:18px;right:10px;z-index:3;width:26px;height:26px;border-radius:7px;border:1px solid var(--edge);
+  background:rgba(170,190,210,.04);color:var(--mist-dim);font:600 14px/1 var(--mono);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+  transition:color .15s,border-color .15s,background .15s}
+.side-toggle:hover{color:#fff;border-color:var(--pencil);background:rgba(111,211,255,.08)}
+.side-toggle:focus-visible{outline:1.5px solid var(--pencil);outline-offset:2px}
+@media(max-width:1100px){.side-toggle{display:none}}
+@media(min-width:1101px){
+  .app{transition:grid-template-columns .2s ease}
+  html.side-mini .app{grid-template-columns:76px 1fr}
+  html.side-mini .side{padding:58px 10px 18px}
+  html.side-mini .side-toggle{right:50%;transform:translateX(50%)}
+  html.side-mini .brand{padding:10px 0;align-items:center;margin-bottom:16px}
+  html.side-mini .brand h1{font-size:0;letter-spacing:0}
+  html.side-mini .brand h1::after{content:"M";font-size:22px;letter-spacing:0}
+  html.side-mini .brand span{display:none}
+  html.side-mini .nav button{font-size:0;justify-content:center;padding:0;min-height:44px;position:relative;gap:0}
+  html.side-mini .nav button[data-go]::before{display:none}
+  html.side-mini .nav .ic{font-size:17px;width:auto;height:auto}
+  html.side-mini .nav .badge{position:absolute;top:3px;right:3px;margin:0;font-size:9px;padding:0 4px;line-height:14px}
+  html.side-mini .nav-util{font-size:0!important}
+  html.side-mini .side-foot{display:none}
+  html.side-mini .side .pomo-pill{font-size:0;padding:6px;text-align:center}
+  html.side-mini .side .pomo-pill::before{content:"◔";font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.app{transition:none!important}}
+
 
 /* ---- Daily quote refresh ---- */
 .motiv-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -1854,6 +1918,7 @@ html.standalone input,html.standalone textarea,html.standalone [contenteditable]
   </header>
   <div class="drawer-scrim" id="drawer-scrim"></div>
   <aside class="side" id="side">
+    <button class="side-toggle" id="side-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\\)"><span aria-hidden="true">«</span></button>
     <div class="brand">
       <span class="mark"></span>
       <div>
@@ -4025,7 +4090,7 @@ function kbCard(g){
   if(g.deadline){const{cls,txt}=windowStatus(g);dl=`<span class="kb-tag dl ${cls}">◷ ${esc(txt)}</span>`;}
   const prog=subs.length?`<button class="kb-subs" data-kb="subs" title="Open checklist"><span class="kb-bar"><i style="width:${Math.round(dc/subs.length*100)}%"></i></span>${dc}/${subs.length}</button>`:'';
   const title=g.cat==='Roadmap'?sprintCleanTitle(g.title):g.title;
-  return `<div class="kb-card${g.done?' is-done':''}${g.star?' is-star':''}" data-id="${g.id}" tabindex="0" role="button" aria-label="Edit ${esc(title)}">
+  return `<div class="kb-card${g.done?' is-done':''}${g.star?' is-star':''}${kbSel.has(String(g.id))?' is-sel':''}" data-id="${g.id}" tabindex="0" role="button" aria-label="Edit ${esc(title)}">
     <div class="kb-top">
       <button class="kb-chk${g.done?' on':''}" data-kb="done" aria-label="${g.done?'Mark not done':'Mark done'}">${g.done?'✓':''}</button>
       <div class="kb-title">${esc(title)}</div>
@@ -4039,7 +4104,11 @@ function renderGoalBoard(body){
   const pass=g=>(S.activeTerm==='all'||(S.activeTerm==='roadmap'?g.cat==='Roadmap':g.term===S.activeTerm))&&(!S.focusedOnly||g.star);
   const cats=S.activeTerm==='roadmap'?['Roadmap']:S.cats.map(c=>c.name);
   const doneTotal=S.goals.filter(g=>g.done&&pass(g)).length;
-  body.innerHTML=`<div class="kb-tools"><label class="kb-toggle"><input type="checkbox" data-kbshowdone${showDone?' checked':''}> Show done (${doneTotal})</label><span class="kb-hint">Drag cards between columns to move them · tap a card to edit</span></div>
+  // Keep your place: re-drawing the board must not jump the page or the board's sideways scroll
+  const oldBoard=body.querySelector('.kb-board'),keepX=oldBoard?oldBoard.scrollLeft:(kbKeepX||0),keepY=window.scrollY;
+  const keepCols={};body.querySelectorAll('.kb-list').forEach(l=>{if(l.scrollTop)keepCols[l.dataset.cat]=l.scrollTop;});
+  body.style.minHeight=body.offsetHeight+'px';
+  body.innerHTML=`<div class="kb-tools"><label class="kb-toggle"><input type="checkbox" data-kbshowdone${showDone?' checked':''}> Show done (${doneTotal})</label><span class="kb-hint">Drag to move · Ctrl/⌘‑click or drag a box on empty space to select several</span><button type="button" class="kb-selbtn${kbSelMode?' on':''}" data-kbselmode>${kbSelMode?'Done selecting':'☐ Select'}</button></div>
   <div class="kb-board">${cats.map(cn=>{
     const items=S.goals.filter(g=>g.cat===cn&&pass(g));
     const open=items.filter(g=>!g.done),done=items.filter(g=>g.done);
@@ -4051,14 +4120,25 @@ function renderGoalBoard(body){
       ${cn==='Roadmap'?'<button class="kb-new" data-newsprint>＋ Add sprint</button>'
         :`<form class="kb-add" data-kbaddform="${esc(cn)}"><input data-kbadd="${esc(cn)}" placeholder="＋ New goal" aria-label="New goal in ${esc(cn)}" autocomplete="off"></form>`}
     </section>`;}).join('')}</div>`;
+  const nb=body.querySelector('.kb-board');
+  if(nb){nb.style.scrollSnapType='none';nb.scrollLeft=keepX;
+    nb.querySelectorAll('.kb-list').forEach(l=>{if(keepCols[l.dataset.cat])l.scrollTop=keepCols[l.dataset.cat];});
+    nb.addEventListener('scroll',()=>{kbKeepX=nb.scrollLeft;},{passive:true});
+    requestAnimationFrame(()=>{nb.scrollLeft=keepX;nb.style.scrollSnapType='';});}
+  body.style.minHeight='';
+  if(Math.abs(window.scrollY-keepY)>1)window.scrollTo({top:keepY,left:window.scrollX,behavior:'instant'});
+  kbSelUpdate();
 }
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-goalsview]');
-  if(v){S.goalsView=v.dataset.goalsview;render();save();return;}
+  if(v){S.goalsView=v.dataset.goalsview;kbSel.clear();kbSelMode=false;render();save();return;}
+  if(e.target.closest('[data-kbselmode]')){kbSelMode=!kbSelMode;if(!kbSelMode)kbSel.clear();render();return;}
   const card=e.target.closest('.kb-card');if(!card)return;
   const g=findGoal(card.dataset.id);if(!g)return;
   const a=e.target.closest('[data-kb]');
   e.stopPropagation();
+  if(kbMarqueeJustEnded){return;}
+  if(!a&&(e.ctrlKey||e.metaKey||e.shiftKey||kbSelMode||kbSel.size)){e.preventDefault();kbToggle(card,e.shiftKey);return;}
   if(!a){openGoalEditor(g.id);return;}
   const k=a.dataset.kb;
   if(k==='done'){g.done?(g.done=false):completeGoal(g);render();return;}
@@ -4078,7 +4158,7 @@ document.addEventListener('submit',e=>{
   const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
   S.goals.push({id:Date.now(),cat:f.dataset.kbaddform,title:v,done:false,star:false,deadline:null});
   render();
-  const ni=document.querySelector(`[data-kbadd="${CSS.escape(f.dataset.kbaddform)}"]`);if(ni)ni.focus();
+  const ni=document.querySelector(`[data-kbadd="${CSS.escape(f.dataset.kbaddform)}"]`);if(ni)ni.focus({preventScroll:true});
 });
 document.addEventListener('change',e=>{
   if(e.target&&e.target.matches&&e.target.matches('[data-kbshowdone]')){S.kbShowDone=e.target.checked;render();save();}
@@ -4089,7 +4169,7 @@ function initGoalSort(){
   document.querySelectorAll('#goals-body .goal-list').forEach(list=>{
     Sortable.create(list,board?{group:'goals',draggable:'.kb-card',animation:150,filter:'button,input',preventOnFilter:false,
       delay:180,delayOnTouchOnly:true,fallbackTolerance:4,
-      ghostClass:'kb-ghost',chosenClass:'kb-chosen',dragClass:'kb-drag',onEnd:syncGoalOrder}
+      ghostClass:'kb-ghost',chosenClass:'kb-chosen',dragClass:'kb-drag',onStart:kbDragStart,onEnd:kbDragEnd}
      :{group:'goals',handle:'.drag-handle',animation:150,
       ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',dragClass:'sortable-drag',onEnd:syncGoalOrder});
   });
@@ -4105,6 +4185,149 @@ function syncGoalOrder(){
   S.goals.forEach(g=>{if(order.indexOf(g)<0)order.push(g);});
   S.goals=order;render();
 }
+
+/* ---------------- Kanban: select several cards ----------------
+   Ctrl/⌘-click (or Shift-click for a range in one column) picks cards; dragging a box
+   on empty board space picks everything it touches; "☐ Select" does the same on touch.
+   A bar at the bottom then marks them done, focuses them, moves them or deletes them.
+   Dragging any selected card carries the whole selection with it. */
+var kbKeepX=0,kbSel=new Set(),kbSelMode=false,kbLastPick=null,kbMarqueeJustEnded=false;
+function kbOnBoard(){return !!document.querySelector('#p-goals.on #goals-body.kb-mode');}
+function kbToggle(card,range){
+  const id=String(card.dataset.id);
+  if(range&&kbLastPick){
+    const list=card.parentElement,cards=[...list.querySelectorAll('.kb-card')];
+    const a=cards.findIndex(c=>c.dataset.id===kbLastPick),b=cards.indexOf(card);
+    if(a>=0){const[lo,hi]=a<b?[a,b]:[b,a];cards.slice(lo,hi+1).forEach(c=>kbSel.add(String(c.dataset.id)));kbLastPick=id;kbSelUpdate();return;}
+  }
+  kbSel.has(id)?kbSel.delete(id):kbSel.add(id);kbLastPick=id;kbSelUpdate();
+}
+function kbClear(){if(!kbSel.size&&!kbSelMode)return;kbSel.clear();kbSelMode=false;kbLastPick=null;
+  if(kbOnBoard())render();else kbSelUpdate();}
+function kbSelUpdate(){
+  if(typeof S==='undefined'||!S)return;
+  const on=kbOnBoard();
+  if(!on){kbSel.clear();kbSelMode=false;}
+  [...kbSel].forEach(id=>{if(!findGoal(id))kbSel.delete(id);});
+  document.querySelectorAll('#goals-body .kb-card').forEach(c=>c.classList.toggle('is-sel',kbSel.has(String(c.dataset.id))));
+  const body=document.getElementById('goals-body');if(body)body.classList.toggle('kb-selecting',kbSelMode||kbSel.size>0);
+  let bar=document.getElementById('kb-selbar');
+  if(!kbSel.size){if(bar)bar.classList.remove('show');return;}
+  if(!bar){bar=document.createElement('div');bar.id='kb-selbar';bar.className='kb-selbar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Selected goals');document.body.appendChild(bar);}
+  const gs=[...kbSel].map(findGoal).filter(Boolean),allDone=gs.every(g=>g.done),allStar=gs.every(g=>g.star);
+  const cats=S.cats.map(c=>c.name);
+  bar.innerHTML=`<span class="kb-sel-n"><b>${gs.length}</b> selected</span>
+    <button type="button" data-kbbulk="done">${allDone?'↺ Not done':'✓ Done'}</button>
+    <button type="button" data-kbbulk="star">${allStar?'☆ Unfocus':'★ Focus'}</button>
+    <label class="kb-sel-move"><span>Move to</span><select data-kbbulkmove aria-label="Move selected to category"><option value="">Category…</option>${cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>
+    <button type="button" class="danger" data-kbbulk="delete">🗑 Delete</button>
+    <button type="button" class="kb-sel-x" data-kbbulk="clear" aria-label="Clear selection" title="Clear (Esc)">✕</button>`;
+  bar.classList.add('show');
+}
+function kbBulk(k){
+  const gs=[...kbSel].map(findGoal).filter(Boolean);if(!gs.length)return;
+  if(k==='clear'){kbClear();return;}
+  if(k==='done'){const undo=gs.every(g=>g.done);gs.forEach(g=>{if(undo)g.done=false;else{g.done=true;g.star=false;}});
+    toast(undo?`${gs.length} marked not done.`:`${gs.length} marked done.`);}
+  if(k==='star'){
+    if(gs.every(g=>g.star)){gs.forEach(g=>g.star=false);toast('Removed from focus.');}
+    else{let room=5-S.goals.filter(x=>x.star&&!x.done).length,added=0;
+      gs.forEach(g=>{if(!g.star&&!g.done&&room>0){g.star=true;autoLinkHealthGoal(g);room--;added++;}});
+      toast(room<=0&&added<gs.filter(g=>!g.star).length+added?`Focused ${added} — five is the limit.`:`Focused ${added}.`);}
+  }
+  if(k==='delete'){
+    const subs=gs.reduce((n,g)=>n+(g.subs||[]).length,0),sprints=gs.some(g=>g.cat==='Roadmap');
+    if(!confirm(`Delete ${gs.length} goal${gs.length===1?'':'s'}${subs?` and ${subs} checklist item${subs===1?'':'s'}`:''}?\n\nThis can't be undone.`))return;
+    const ids=new Set(gs.map(g=>String(g.id)));
+    S.goals=S.goals.filter(g=>!ids.has(String(g.id)));ids.forEach(id=>openGoals.delete(id));
+    if(sprints)renumberSprints();
+    kbSel.clear();toast(`Deleted ${ids.size}.`);
+  }
+  render();save();
+}
+function kbMove(cat){
+  const gs=[...kbSel].map(findGoal).filter(Boolean);if(!gs.length||!cat)return;
+  const rest=S.goals.filter(g=>!gs.includes(g));gs.forEach(g=>g.cat=cat);
+  // put them at the end of the target column, keeping their order
+  let at=-1;rest.forEach((g,i)=>{if(g.cat===cat)at=i;});
+  rest.splice(at+1,0,...gs);S.goals=rest;
+  if(cat==='Roadmap')toast('Moved to Roadmap — set dates with ✎ to show them as sprints.');else toast(`Moved ${gs.length} to ${cat}.`);
+  render();save();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-kbbulk]');if(b){kbBulk(b.dataset.kbbulk);}
+});
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.matches&&e.target.matches('[data-kbbulkmove]'))kbMove(e.target.value);
+});
+document.addEventListener('keydown',e=>{
+  if(!kbOnBoard())return;
+  const typing=e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]');
+  if(e.key==='Escape'&&kbSel.size&&!document.querySelector('.modal.on,.modal.show,dialog[open]')){kbClear();}
+  else if(!typing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();
+    document.querySelectorAll('#goals-body .kb-card').forEach(c=>kbSel.add(String(c.dataset.id)));kbSelUpdate();}
+});
+/* Drag a box on empty space to select (mouse/pen only, so touch scrolling still works) */
+(function(){
+  let st=null,box=null;
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button!==0||!kbOnBoard())return;
+    const board=e.target.closest&&e.target.closest('#goals-body .kb-board');if(!board)return;
+    if(e.target.closest('.kb-card,button,input,select,label,form,a,.kb-head'))return;
+    st={x:e.clientX,y:e.clientY,add:e.ctrlKey||e.metaKey||e.shiftKey,base:new Set(kbSel),moved:false};
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!st)return;
+    const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.moved){if(Math.hypot(dx,dy)<6)return;st.moved=true;
+      box=document.createElement('div');box.className='kb-marquee';document.body.appendChild(box);document.body.classList.add('kb-marqueeing');}
+    const l=Math.min(st.x,e.clientX),t=Math.min(st.y,e.clientY),r=Math.max(st.x,e.clientX),btm=Math.max(st.y,e.clientY);
+    Object.assign(box.style,{left:l+'px',top:t+'px',width:(r-l)+'px',height:(btm-t)+'px'});
+    kbSel.clear();if(st.add)st.base.forEach(id=>kbSel.add(id));
+    document.querySelectorAll('#goals-body .kb-card').forEach(c=>{const q=c.getBoundingClientRect();
+      if(q.left<r&&q.right>l&&q.top<btm&&q.bottom>t)kbSel.add(String(c.dataset.id));});
+    kbSelUpdate();
+  });
+  const end=()=>{if(!st)return;
+    if(st.moved){kbMarqueeJustEnded=true;setTimeout(()=>kbMarqueeJustEnded=false,0);}
+    else if(!st.add&&kbSel.size&&!kbSelMode)kbClear();   // plain click on empty space clears
+    st=null;if(box){box.remove();box=null;}document.body.classList.remove('kb-marqueeing');};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();
+/* Dragging one selected card carries the rest of the selection along */
+function kbDragStart(evt){
+  const id=String(evt.item.dataset.id);
+  if(!kbSel.has(id)){if(kbSel.size){kbSel.clear();kbSelUpdate();}return;}
+  document.querySelectorAll('#goals-body .kb-card.is-sel').forEach(c=>{if(c!==evt.item)c.classList.add('kb-carried');});
+  if(kbSel.size>1)evt.item.setAttribute('data-carry',kbSel.size);
+}
+function kbDragEnd(evt){
+  const item=evt.item;item.removeAttribute('data-carry');
+  if(kbSel.has(String(item.dataset.id))&&kbSel.size>1){
+    const others=[...document.querySelectorAll('#goals-body .kb-card.is-sel')].filter(c=>c!==item);
+    let anchor=item;others.forEach(c=>{anchor.after(c);anchor=c;});
+  }
+  document.querySelectorAll('.kb-carried').forEach(c=>c.classList.remove('kb-carried'));
+  syncGoalOrder();
+}
+/* ---------------- Sidebar: collapse to an icon rail (desktop) ---------------- */
+function sideMiniApply(on){
+  document.documentElement.classList.toggle('side-mini',on);
+  const b=document.getElementById('side-toggle');
+  if(b){b.setAttribute('aria-label',on?'Expand sidebar':'Collapse sidebar');b.title=(on?'Expand':'Collapse')+' sidebar (Ctrl+\\)';b.firstElementChild.textContent=on?'»':'«';}
+  document.querySelectorAll('#nav button').forEach(n=>{if(on)n.title=[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();else n.removeAttribute('title');});
+}
+function sideMiniToggle(){
+  const on=!document.documentElement.classList.contains('side-mini');
+  try{localStorage.setItem('momentum:sideMini',on?'1':'0');}catch(e){}
+  sideMiniApply(on);
+}
+(function(){
+  let on=false;try{on=localStorage.getItem('momentum:sideMini')==='1';}catch(e){}
+  sideMiniApply(on);
+  const b=document.getElementById('side-toggle');if(b)b.addEventListener('click',sideMiniToggle);
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='\\'){e.preventDefault();sideMiniToggle();}});
+})();
 function initHabitSort(){
   if(!window.Sortable)return;
   const list=$('#habits-list');if(!list)return;
@@ -4256,6 +4479,7 @@ function deleteFromEditor(){
 function go(v){
   if(!$('#p-'+v))return;
   view=v;
+  if(v!=='goals'){kbSel.clear();kbSelMode=false;const sb=document.getElementById('kb-selbar');if(sb)sb.classList.remove('show');}
   $$('.nav button, .tabbar button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
   const tabMore=$('#tab-more');
   if(tabMore)tabMore.classList.toggle('on',![...$$('.tabbar button[data-go]')].some(b=>b.dataset.go===v));
