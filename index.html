@@ -1400,6 +1400,14 @@ html.standalone input,html.standalone textarea,html.standalone [contenteditable]
 #goals-body.kb-mode{margin-right:-4px}
 @media(max-width:760px){.kb-col{flex-basis:82vw}.kb-hint{display:none}.kb-star{opacity:1}}
 @media(prefers-reduced-motion:reduce){.kb-card{transition:none}.kb-drag{transform:none}}
+
+/* ---- Weekly split picker ---- */
+.split-pick{background:rgba(170,190,210,.06);border:1px solid var(--edge-hi);color:var(--text);border-radius:6px;padding:3px 8px;font:500 12px var(--body);cursor:pointer;color-scheme:dark;vertical-align:middle}
+.split-pick:hover{border-color:var(--pencil)}
+.ex-split{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px;padding:10px 12px;border:1px solid var(--edge);border-radius:8px;background:rgba(111,211,255,.04)}
+.ex-split>span:first-child{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim)}
+.ex-split .split-pick{font-size:13px;padding:6px 10px}
+.ex-split-note{font-size:12px;color:var(--mist-dim)}
 /* ---- Kanban: multi-select ---- */
 .kb-tools .kb-hint{flex:1}
 .kb-selbtn{background:transparent;border:1px solid var(--edge-hi);color:var(--mist);border-radius:6px;padding:5px 10px;font:500 12.5px var(--body);cursor:pointer}
@@ -2163,7 +2171,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       </div>
 
       <div class="fuel-sec">
-        <h3>Movement <small id="move-total"></small> <button class="btn ghost tiny" id="wo-recalc" title="Re-run every logged exercise through the current formula">↻ Recalculate all</button> <button class="btn ghost tiny" id="ex-lib-open" title="Add, edit or remove exercises">＋ Exercises</button></h3>
+        <h3>Movement <small id="move-total"></small> <button class="btn ghost tiny" id="wo-recalc" title="Re-run every logged exercise through the current formula">↻ Recalculate all</button> <button class="btn ghost tiny" id="ex-lib-open" title="Add, edit or remove exercises">＋ Exercises</button> <select class="split-pick" data-splitpick hidden aria-label="Which weekly split you're following"></select></h3>
         <div id="workouts-list"></div>
         <div class="fuel-add" style="position:relative">
           <input type="text" id="wo-name" placeholder="Exercise or activity — e.g. bench press, running" autocomplete="off">
@@ -2368,6 +2376,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       <button class="btn" id="ex-add-btn">Add</button>
     </div>
     <div class="ex-hint" id="ex-new-hint"></div>
+    <div class="ex-split" id="ex-split" hidden><span>Weekly split</span><select class="split-pick" data-splitpick aria-label="Which weekly split you're following"></select><span class="ex-split-note">Today’s suggestions follow this one.</span></div>
     <div class="ex-tools">
       <input type="search" id="ex-filter" placeholder="Search by name or group (e.g. Chest, Home)…" autocomplete="off" aria-label="Search exercises">
       <span class="ex-count" id="ex-count"></span>
@@ -2724,6 +2733,7 @@ function ymd(toStr){let a=new Date();a.setHours(0,0,0,0);const b=new Date(toStr+
 
 /* ---------------- Render ---------------- */
 function render(){
+  try{renderSplitPick();}catch(e){}
   syncDeficitHabit();
   renderBadges();
   if(view==='today')renderToday();
@@ -5012,7 +5022,7 @@ function renderWoSuggest(filterStr){
     list.sort((a,b)=>(b.today-a.today));
   }
   if(!list.length){el.innerHTML='';el.classList.remove('show');return;}
-  el.innerHTML=(filterStr?'':`<div class="ms-head">Today\u2019s split — ${esc(today.focus)}</div>`)+
+  el.innerHTML=(filterStr?'':`<div class="ms-head">${plan.activeSplit&&splitNames().length>1?esc(plan.activeSplit)+' · ':'Today\u2019s split — '}${esc(today.focus)}</div>`)+
     list.slice(0,8).map(x=>`<div class="ms-item" data-wosugg="${esc(x.name)}"><span class="ms-txt">${esc(x.name)}</span>${x.today?'<span class="ms-meta">today</span>':''}</div>`).join('');
   el.classList.add('show');
 }
@@ -5112,6 +5122,7 @@ function builtinMET(name,timed){return findMET(name,timed,true);}
 function typeForMET(met){const t=EX_TYPES.find(x=>x.met===met);return t?t.id:null;}
 function exTypeOptions(sel){return EX_TYPES.map(t=>`<option value="${t.id}"${t.id===sel?' selected':''}>${esc(t.label)}${t.met?` · ${t.met} MET`:''}</option>`).join('');}
 function renderExLib(){
+  renderSplitPick();
   const list=$('#ex-list');if(!list)return;
   const tr=getTraining();
   const f=($('#ex-filter').value||'').trim().toLowerCase();
@@ -5159,6 +5170,7 @@ function removeLibExercise(name){
   if(!confirm(`Remove “${name}” from your exercise library${inSplit?` and from ${inSplit} day${inSplit===1?'':'s'} of your weekly split`:''}?\n\nWorkouts you've already logged stay as they are.`))return;
   tr.exercises=tr.exercises.filter(x=>x!==name);
   tr.split.forEach(d=>{d.ex=d.ex.filter(x=>x!==name);});
+  if(tr.splits)Object.values(tr.splits).forEach(sp=>Array.isArray(sp)&&sp.forEach(d=>{if(d&&Array.isArray(d.ex))d.ex=d.ex.filter(x=>x!==name);}));
   Object.keys(tr.met).forEach(k=>{if(k.toLowerCase()===name.toLowerCase())delete tr.met[k];});
   if(tr.groups)delete tr.groups[name];
   if(tr.unilateral)Object.keys(tr.unilateral).forEach(k=>{if(k.toLowerCase()===name.toLowerCase())delete tr.unilateral[k];});
@@ -5189,6 +5201,54 @@ function setLibUnilateral(name,on){
   const c=rescaleExerciseEntries(name,met,was,met,!!on);
   save();renderExLib();render();
   toast(on?`${name}: reps now count for each side${c?` — ${c} past log${c===1?'':'s'} updated`:''}.`:`${name}: back to both sides together${c?` — ${c} past log${c===1?'':'s'} updated`:''}.`);
+}
+
+/* ---------------- Several weekly splits (e.g. Indoor gym / Outdoor gym) ----------------
+   S.training.splits = {name: [7 days, Sun..Sat]}, S.training.activeSplit = name.
+   S.training.split is always the one you're following, so everything else keeps working. */
+function splitNames(){const t=S&&S.training;return t&&t.splits&&typeof t.splits==='object'?Object.keys(t.splits).filter(k=>validSplit(t.splits[k])):[];}
+function validSplit(sp){return Array.isArray(sp)&&sp.length===7&&sp.every(d=>d&&Array.isArray(d.ex));}
+function switchSplit(name){
+  const tr=ensureTraining();if(!tr.splits||!validSplit(tr.splits[name]))return;
+  if(tr.activeSplit&&tr.splits[tr.activeSplit])tr.splits[tr.activeSplit]=JSON.parse(JSON.stringify(tr.split));
+  tr.split=JSON.parse(JSON.stringify(tr.splits[name]));tr.activeSplit=name;
+  save();render();renderSplitPick();if($('#ex-overlay').classList.contains('on'))renderExLib();
+  const d=tr.split[new Date().getDay()];toast(`Following ${name} — today: ${d.focus}.`);
+}
+function renderSplitPick(){
+  const names=splitNames(),act=S&&S.training&&S.training.activeSplit;
+  document.querySelectorAll('[data-splitpick]').forEach(sel=>{
+    sel.innerHTML=names.map(n=>`<option value="${esc(n)}"${n===act?' selected':''}>${esc(n)}</option>`).join('');
+    sel.hidden=names.length<2;
+  });
+  const row=document.getElementById('ex-split');if(row)row.hidden=names.length<2;
+}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-splitpick]');if(s&&s.value)switchSplit(s.value);});
+/* A "trainingMerge" patch adds to your library instead of replacing it:
+   new exercises are appended, groups are combined, and your own burn-rate / one-side
+   choices are never overwritten. Splits it names are added or replaced by name. */
+function mergeTraining(m){
+  if(!m||typeof m!=='object')return{added:0};
+  const tr=ensureTraining();
+  if(!tr.groups||typeof tr.groups!=='object')tr.groups={};
+  if(!tr.unilateral||typeof tr.unilateral!=='object')tr.unilateral={};
+  const has=n=>tr.exercises.find(x=>x.toLowerCase()===String(n).toLowerCase());
+  let added=0;
+  (m.exercises||[]).forEach(n=>{n=String(n).trim();if(n&&!has(n)){tr.exercises.push(n);added++;}});
+  const keyOf=n=>has(n)||n;
+  Object.entries(m.groups||{}).forEach(([n,g])=>{const k=keyOf(n);const cur=Array.isArray(tr.groups[k])?tr.groups[k]:(tr.groups[k]?[tr.groups[k]]:[]);
+    (Array.isArray(g)?g:[g]).forEach(x=>{if(x&&!cur.includes(x))cur.push(x);});tr.groups[k]=cur;});
+  const lowerKeys=o=>Object.keys(o).map(k=>k.toLowerCase());
+  Object.entries(m.met||{}).forEach(([n,v])=>{if(!lowerKeys(tr.met).includes(n.toLowerCase())&&isFinite(v))tr.met[keyOf(n)]=+v;});
+  Object.entries(m.unilateral||{}).forEach(([n,v])=>{if(!lowerKeys(tr.unilateral).includes(n.toLowerCase()))tr.unilateral[keyOf(n)]=!!v;});
+  let splits=0;
+  if(m.splits&&typeof m.splits==='object'){
+    if(!tr.splits||typeof tr.splits!=='object')tr.splits={};
+    Object.entries(m.splits).forEach(([n,sp])=>{if(validSplit(sp)){tr.splits[n]=sp.map(d=>({focus:String(d.focus||''),ex:d.ex.map(x=>keyOf(x))}));splits++;}});
+  }
+  const want=m.activeSplit&&tr.splits&&tr.splits[m.activeSplit]?m.activeSplit:null;
+  if(want){tr.split=JSON.parse(JSON.stringify(tr.splits[want]));tr.activeSplit=want;}
+  return{added,splits};
 }
 function openExLib(){
   $('#ex-new-type').innerHTML=exTypeOptions('auto');
@@ -5514,10 +5574,13 @@ function applyImport(data,opts){
     const blocked=keys.filter(k=>data[k]===null&&CORE_KEYS.includes(k));
     if(blocked.length){toast('A patch can\u2019t remove '+blocked.join(', ')+'.');return false;}
     const sets=keys.filter(k=>data[k]!==null),dels=keys.filter(k=>data[k]===null);
-    if(!confirm(`Apply this patch?\n\nAdds / updates: ${sets.length?sets.join(', '):'nothing'}\nRemoves: ${dels.length} old setting${dels.length===1?'':'s'}\n\nEverything else stays exactly as it is.`))return false;
+    if(!confirm(`Apply this patch?\n\nAdds / updates: ${sets.length?sets.map(k=>k==='trainingMerge'?'training (adds to your library — keeps your settings)':k).join(', '):'nothing'}\nRemoves: ${dels.length} old setting${dels.length===1?'':'s'}\n\nEverything else stays exactly as it is.`))return false;
     if(!opts.noStash)stashBeforeReset('patch');
-    keys.forEach(k=>{if(data[k]===null)delete S[k];else S[k]=data[k];});
-    save();render();return 'patch';
+    let mergeInfo=null;
+    keys.forEach(k=>{if(k==='trainingMerge'){mergeInfo=mergeTraining(data[k]);return;}if(data[k]===null)delete S[k];else S[k]=data[k];});
+    save();render();renderSplitPick();
+    if(mergeInfo)setTimeout(()=>toast(`Training updated — ${mergeInfo.added} new exercise${mergeInfo.added===1?'':'s'}${mergeInfo.splits?`, ${mergeInfo.splits} split${mergeInfo.splits===1?'':'s'}`:''}.`,3200),60);
+    return 'patch';
   }
   if(!opts.noStash)stashBeforeReset('restore');
   S=data;
