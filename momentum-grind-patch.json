@@ -1,0 +1,350 @@
+{
+  "trainingMerge": {
+    "exercises": [
+      "Inverted Rows",
+      "Lat Pulldown Machine",
+      "Chest-Supported Dumbbell Row",
+      "Dumbbell Pullover",
+      "Incline Dumbbell Bench Press",
+      "EZ-Bar Bicep Curl",
+      "Barbell Back Squat",
+      "Barbell Romanian Deadlift",
+      "Dumbbell Walking Lunges",
+      "Seated Figure 4 Ankle Inversion with Resistance",
+      "Seated Ankle Eversion with Resistance",
+      "Single Leg Hang off Step",
+      "Single Leg Isometric Heel Raise at Wall"
+    ],
+    "groups": {
+      "Inverted Rows": [
+        "Gym · Back",
+        "Outdoor gym"
+      ],
+      "Lat Pulldown Machine": [
+        "Gym · Back",
+        "Indoor gym"
+      ],
+      "Chest-Supported Dumbbell Row": [
+        "Gym · Back",
+        "Outdoor gym"
+      ],
+      "Dumbbell Pullover": [
+        "Gym · Back",
+        "Outdoor gym"
+      ],
+      "Incline Dumbbell Bench Press": [
+        "Gym · Chest",
+        "Outdoor gym"
+      ],
+      "EZ-Bar Bicep Curl": [
+        "Gym · Bicep",
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Barbell Back Squat": [
+        "Gym · Legs",
+        "Outdoor gym"
+      ],
+      "Barbell Romanian Deadlift": [
+        "Gym · Legs",
+        "Outdoor gym"
+      ],
+      "Dumbbell Walking Lunges": [
+        "Gym · Legs",
+        "Outdoor gym"
+      ],
+      "Seated Figure 4 Ankle Inversion with Resistance": [
+        "Warmup"
+      ],
+      "Seated Ankle Eversion with Resistance": [
+        "Warmup"
+      ],
+      "Single Leg Hang off Step": [
+        "Warmup"
+      ],
+      "Single Leg Isometric Heel Raise at Wall": [
+        "Warmup"
+      ],
+      "One Arm Dumbbell Rows": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Dumbbell Bicep Curl": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "One-arm Dumbbell Hammer Curl": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Situp": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Bench Press": [
+        "Outdoor gym"
+      ],
+      "Standing Dumbbell Shoulder Press": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Dumbbell Lateral Raise": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Cable Tricep Pushdown": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Plank": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Dumbbell Goblet Squat": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Double Crunch": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Sitting Dumbbell Shoulder Press": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Forward Leaning Rear Delt Flies": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "EZ-Bar Skull Crushers": [
+        "Outdoor gym"
+      ],
+      "One-Arm Preacher Bicep Curl": [
+        "Outdoor gym"
+      ],
+      "Pushup": [
+        "Outdoor gym",
+        "Indoor gym"
+      ],
+      "Side Planks": [
+        "Outdoor gym"
+      ],
+      "Extended Plank": [
+        "Outdoor gym"
+      ],
+      "Reverse Plank": [
+        "Outdoor gym"
+      ],
+      "Leg Raises": [
+        "Outdoor gym"
+      ],
+      "Flutter Kicks": [
+        "Outdoor gym"
+      ],
+      "Incline Chest Press Machine": [
+        "Indoor gym"
+      ],
+      "Dumbbell Bench Press": [
+        "Indoor gym"
+      ],
+      "Shoulder Press Machine": [
+        "Indoor gym"
+      ],
+      "Overhead Cable Tricep Extension": [
+        "Indoor gym"
+      ],
+      "Leg Extension Machine": [
+        "Indoor gym"
+      ],
+      "Lying Leg Curl Machine": [
+        "Indoor gym"
+      ],
+      "Seated Leg Curl Machine": [
+        "Indoor gym"
+      ],
+      "Seated Cable Row": [
+        "Indoor gym"
+      ],
+      "Rowing Machine": [
+        "Indoor gym"
+      ]
+    },
+    "met": {
+      "Dumbbell Pullover": 3.3,
+      "Seated Figure 4 Ankle Inversion with Resistance": 2.5,
+      "Seated Ankle Eversion with Resistance": 2.5,
+      "Single Leg Hang off Step": 2.5,
+      "Single Leg Isometric Heel Raise at Wall": 2.5,
+      "Dumbbell Walking Lunges": 6.0
+    },
+    "splits": {
+      "Indoor gym": [
+        {
+          "focus": "Back, Biceps + Core",
+          "ex": [
+            "Lat Pulldown Machine",
+            "One Arm Dumbbell Rows",
+            "Dumbbell Bicep Curl",
+            "One-arm Dumbbell Hammer Curl",
+            "Pushup",
+            "Situp"
+          ]
+        },
+        {
+          "focus": "Chest, Shoulders, Triceps + Core",
+          "ex": [
+            "Incline Chest Press Machine",
+            "Dumbbell Bench Press",
+            "Shoulder Press Machine",
+            "Dumbbell Lateral Raise",
+            "Forward Leaning Rear Delt Flies",
+            "Cable Tricep Pushdown",
+            "Overhead Cable Tricep Extension",
+            "Plank"
+          ]
+        },
+        {
+          "focus": "Legs + Core",
+          "ex": [
+            "Dumbbell Goblet Squat",
+            "Leg Extension Machine",
+            "Lying Leg Curl Machine",
+            "Seated Leg Curl Machine",
+            "Pushup",
+            "Double Crunch"
+          ]
+        },
+        {
+          "focus": "Chest, Shoulders, Triceps + Core",
+          "ex": [
+            "Incline Chest Press Machine",
+            "Dumbbell Bench Press",
+            "Standing Dumbbell Shoulder Press",
+            "Sitting Dumbbell Shoulder Press",
+            "Dumbbell Lateral Raise",
+            "Forward Leaning Rear Delt Flies",
+            "Cable Tricep Pushdown",
+            "Overhead Cable Tricep Extension",
+            "Plank"
+          ]
+        },
+        {
+          "focus": "Back, Biceps + Core",
+          "ex": [
+            "Seated Cable Row",
+            "Rowing Machine",
+            "EZ-Bar Bicep Curl",
+            "One-arm Dumbbell Hammer Curl",
+            "Pushup",
+            "Situp"
+          ]
+        },
+        {
+          "focus": "Home + Core",
+          "ex": [
+            "Pushup",
+            "Plank",
+            "Side Planks",
+            "Extended Plank",
+            "Reverse Plank",
+            "Double Crunch",
+            "Leg Raises",
+            "Flutter Kicks"
+          ]
+        },
+        {
+          "focus": "Home + Core",
+          "ex": [
+            "Pushup",
+            "Plank",
+            "Side Planks",
+            "Extended Plank",
+            "Reverse Plank",
+            "Double Crunch",
+            "Leg Raises",
+            "Flutter Kicks"
+          ]
+        }
+      ],
+      "Outdoor gym": [
+        {
+          "focus": "Back, Biceps + Core",
+          "ex": [
+            "Inverted Rows",
+            "One Arm Dumbbell Rows",
+            "Dumbbell Bicep Curl",
+            "One-arm Dumbbell Hammer Curl",
+            "Situp"
+          ]
+        },
+        {
+          "focus": "Chest, Shoulders, Triceps + Core",
+          "ex": [
+            "Bench Press",
+            "Standing Dumbbell Shoulder Press",
+            "Dumbbell Lateral Raise",
+            "Cable Tricep Pushdown",
+            "Plank"
+          ]
+        },
+        {
+          "focus": "Legs + Core",
+          "ex": [
+            "Barbell Back Squat",
+            "Barbell Romanian Deadlift",
+            "Dumbbell Goblet Squat",
+            "Dumbbell Walking Lunges",
+            "Double Crunch"
+          ]
+        },
+        {
+          "focus": "Chest, Shoulders, Triceps + Core",
+          "ex": [
+            "Incline Dumbbell Bench Press",
+            "Sitting Dumbbell Shoulder Press",
+            "Forward Leaning Rear Delt Flies",
+            "EZ-Bar Skull Crushers",
+            "Plank"
+          ]
+        },
+        {
+          "focus": "Back, Biceps + Core",
+          "ex": [
+            "Chest-Supported Dumbbell Row",
+            "Dumbbell Pullover",
+            "EZ-Bar Bicep Curl",
+            "One-Arm Preacher Bicep Curl",
+            "Situp"
+          ]
+        },
+        {
+          "focus": "Home + Core",
+          "ex": [
+            "Pushup",
+            "Plank",
+            "Side Planks",
+            "Extended Plank",
+            "Reverse Plank",
+            "Double Crunch",
+            "Leg Raises",
+            "Flutter Kicks"
+          ]
+        },
+        {
+          "focus": "Home + Core",
+          "ex": [
+            "Pushup",
+            "Plank",
+            "Side Planks",
+            "Extended Plank",
+            "Reverse Plank",
+            "Double Crunch",
+            "Leg Raises",
+            "Flutter Kicks"
+          ]
+        }
+      ]
+    },
+    "activeSplit": "Outdoor gym"
+  }
+}
