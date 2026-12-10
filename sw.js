@@ -3,7 +3,7 @@
      falls back to the saved copy when offline.
    • Libraries, fonts, icons: served from the saved copy, refreshed in the background.
    • Your data (Supabase) is never cached here — it always goes to the network. */
-const VERSION = 'momentum-v8';
+const VERSION = 'momentum-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN = /^(https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com))\//;
 
