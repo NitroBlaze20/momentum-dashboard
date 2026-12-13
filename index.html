@@ -170,6 +170,16 @@ body{
 .quote-row{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#ffffff05;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .quote-row-text{font-family:var(--display);font-style:italic;font-size:14.5px;line-height:1.55;flex:1;white-space:pre-line}
 .quote-row-actions{display:flex;gap:6px;flex:none}
+.quote-row .q-handle{align-self:flex-start;padding:4px 2px;font-size:15px}
+.quote-row:hover .q-handle{color:var(--mist)}
+.q-num{flex:none;min-width:20px;font:500 11.5px/1.9 var(--mono);color:var(--mist-dim);text-align:right}
+.quote-row-actions button{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;
+  background:transparent!important;border:1px solid var(--edge,rgba(255,255,255,.1))!important;color:var(--mist)!important;font:500 13px/1 var(--body);cursor:pointer;box-shadow:none!important}
+.quote-row-actions button:hover{border-color:var(--pencil)!important;color:#fff!important;background:rgba(111,211,255,.08)!important}
+.quote-row-actions .sub-del:hover{border-color:var(--red,#ff6b6b)!important;color:var(--red,#ff6b6b)!important;background:transparent!important}
+.quote-row-actions button:focus-visible{outline:1.5px solid var(--pencil);outline-offset:2px}
+.q-move[disabled]{opacity:.2;cursor:default;pointer-events:none}
+@media(max-width:760px){.quote-row{flex-wrap:wrap}.quote-row-text{flex:1 1 calc(100% - 60px)}.quote-row-actions{width:100%;justify-content:flex-end}}
 .quote-row.editing{display:block}
 .quote-edit-area{width:100%;background:var(--deep-2);border:1px solid var(--current-soft);color:var(--text);padding:10px;border-radius:8px;font-family:var(--body);font-size:13.5px;resize:vertical}
 .quote-edit-area:focus{outline:none;border-color:var(--current)}
@@ -2813,6 +2823,7 @@ function renderMotivation(){
 const editingQuotes=new Set();
 function renderQuotes(){
   S.quotes=S.quotes||[];
+  try{initQuoteSort();}catch(e){}
   const cEl=$('#quotes-count');if(cEl)cEl.textContent=S.quotes.length?`${S.quotes.length}`:'';
   const list=$('#quotes-list');if(!list)return;
   if(!S.quotes.length){list.innerHTML=`<div class="empty">Nothing saved yet — write your first one above.</div>`;return;}
@@ -2826,9 +2837,14 @@ function renderQuotes(){
         </div>
       </div>`;
     }
+    const n=S.quotes.length;
     return `<div class="quote-row" data-qi="${i}">
+      <span class="drag-handle q-handle" title="Drag to reorder" aria-hidden="true">⠿</span>
+      <span class="q-num">${i+1}</span>
       <div class="quote-row-text">"${esc(q)}"</div>
       <div class="quote-row-actions">
+        <button class="sub-edit q-move" data-act="quotemove" data-dir="-1" data-qi="${i}" title="Move up" aria-label="Move quote ${i+1} up"${i===0?' disabled':''}>↑</button>
+        <button class="sub-edit q-move" data-act="quotemove" data-dir="1" data-qi="${i}" title="Move down" aria-label="Move quote ${i+1} down"${i===n-1?' disabled':''}>↓</button>
         <button class="sub-edit" data-act="quoteedit" data-qi="${i}" title="Edit">✎</button>
         <button class="sub-del" data-act="quotedel" data-qi="${i}" title="Remove">✕</button>
       </div>
@@ -3079,7 +3095,7 @@ function renderHabits(){
       ${isAuto?'':'<button class="hab-del" data-act="habdel" title="Remove habit">✕</button>'}
     </div>`;
   }).join('');
-  initHabitSort();
+  initHabitSort();initQuoteSort();
 }
 function renderWheel(){
   const g=$('#stages');const cx=150,cy=150,r=112;
@@ -4338,6 +4354,34 @@ function sideMiniToggle(){
   const b=document.getElementById('side-toggle');if(b)b.addEventListener('click',sideMiniToggle);
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='\\'){e.preventDefault();sideMiniToggle();}});
 })();
+
+/* ---------------- Quotes: reorder (drag the ⠿ handle, or ↑ / ↓) ----------------
+   order = old indexes in their new order. Today's quote, the refresh history and any
+   quote you're editing follow their text, so moving things never changes what you see. */
+function reorderQuotes(order){
+  const old=S.quotes.slice();
+  if(order.length!==old.length)return;
+  const newIdx=[];order.forEach((o,n)=>{newIdx[o]=n;});
+  S.quotes=order.map(o=>old[o]);
+  const tk=todayKey();
+  if(S.quotePick&&S.quotePick.date===tk){
+    S.quotePick.idx=newIdx[S.quotePick.idx]??S.quotePick.idx;
+    if(Array.isArray(S.quotePick.seen))S.quotePick.seen=S.quotePick.seen.map(i=>newIdx[i]??i);
+  }else if(old.length){
+    // keep today's daily pick on the same quote after the shuffle
+    const cur=dateHash(tk)%old.length;S.quotePick={date:tk,idx:newIdx[cur],seen:[newIdx[cur]]};
+  }
+  const ed=[...editingQuotes];editingQuotes.clear();ed.forEach(i=>{if(newIdx[i]!=null)editingQuotes.add(newIdx[i]);});
+  render();save();
+}
+function initQuoteSort(){
+  if(!window.Sortable)return;
+  const list=$('#quotes-list');if(!list||list._qsort)return;
+  list._qsort=Sortable.create(list,{handle:'.q-handle',draggable:'.quote-row:not(.editing)',animation:150,
+    ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',dragClass:'sortable-drag',
+    onEnd:ev=>{if(ev.oldIndex===ev.newIndex)return;
+      const order=[...list.querySelectorAll('.quote-row')].map(el=>+el.dataset.qi);reorderQuotes(order);}});
+}
 function initHabitSort(){
   if(!window.Sortable)return;
   const list=$('#habits-list');if(!list)return;
@@ -4561,9 +4605,14 @@ document.addEventListener('click',e=>{
     }
     return;
   }
-  const qAct=e.target.closest('[data-act="quoteedit"],[data-act="quotesave"],[data-act="quotecancel"],[data-act="quotedel"]');
+  const qAct=e.target.closest('[data-act="quoteedit"],[data-act="quotesave"],[data-act="quotecancel"],[data-act="quotedel"],[data-act="quotemove"]');
   if(qAct){
     const i=parseInt(qAct.dataset.qi,10);
+    if(qAct.dataset.act==='quotemove'){const j=i+parseInt(qAct.dataset.dir,10);
+      if(j<0||j>=S.quotes.length)return;
+      const order=[...S.quotes.keys()];[order[i],order[j]]=[order[j],order[i]];reorderQuotes(order);
+      requestAnimationFrame(()=>{const b=document.querySelector(`#quotes-list [data-act="quotemove"][data-dir="${qAct.dataset.dir}"][data-qi="${j}"]`)||document.querySelector(`#quotes-list [data-act="quotemove"][data-qi="${j}"]:not([disabled])`);if(b)b.focus({preventScroll:true});});
+      return;}
     if(qAct.dataset.act==='quoteedit'){editingQuotes.add(i);render();return;}
     if(qAct.dataset.act==='quotecancel'){editingQuotes.delete(i);render();return;}
     if(qAct.dataset.act==='quotedel'){S.quotes.splice(i,1);editingQuotes.delete(i);render();return;}
