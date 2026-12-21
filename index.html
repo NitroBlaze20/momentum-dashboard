@@ -2906,7 +2906,7 @@ function freshState(){
     cats:[...CATS.map(c=>({...c})),{name:'Roadmap',color:'#6fd3ff'}],
     goals:[...goals,...defaultRoadmapGoals(todayIso(),id)],
     // every one-shot migration is already "done" for a brand-new account
-    roadmapSeedV1:true,investRemovedV1:true,metMatchV2:true,
+    roadmapSeedV1:true,investRemovedV1:true,metMatchV2:true,exNameStdV1:true,
     habits:seedHabits(),habitSeed:2,goalCheckpointsCleanupV1:true,
     meals:[],workouts:[],body:{weight:70,startWeight:70,goalWeight:65,height:170,age:25},bodyStatsV1:true,offDays:{},
     dumps:[],reviews:[],activeCat:'all',activeTerm:'all',quotes:[],reminders:[]
@@ -5861,7 +5861,7 @@ function exNewHint(){
 }
 function exerciseKcalWithMet(met,sets,reps){const bw=(S.body&&S.body.weight)||70;return Math.round(met*bw*(sets*(reps*3+60))/3600);}
 function addLibExercise(){
-  const name=($('#ex-new-name').value||'').trim().replace(/\s+/g,' ');
+  const name=stdExName(($('#ex-new-name').value||'').trim().replace(/\s+/g,' '));
   if(!name){toast('Type the exercise name first.');return;}
   const tr=ensureTraining();
   if(tr.exercises.some(x=>x.toLowerCase()===name.toLowerCase())){toast('That exercise is already in your library.');return;}
@@ -5936,6 +5936,7 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
    choices are never overwritten. Splits it names are added or replaced by name. */
 function mergeTraining(m){
   if(!m||typeof m!=='object')return{added:0};
+  m=JSON.parse(JSON.stringify(m));standardiseExerciseNames({training:m});
   const tr=ensureTraining();
   if(!tr.groups||typeof tr.groups!=='object')tr.groups={};
   if(!tr.unilateral||typeof tr.unilateral!=='object')tr.unilateral={};
@@ -6009,6 +6010,39 @@ function findMET(name,timed,builtinOnly){
   return matchMET(EXERCISE_MET,name,timed,true);
 }
 const UNILATERAL_RX=/\b(one|single)[\s-]?(arm|leg|hand|sided?)\b/i;
+/* One spelling for one-side exercises: "One Arm", "one-arm", "Single leg" -> "One-Arm", "Single-Leg". */
+const SIDE_NAME_RX=/\b(one|single)[\s-]+(arm|leg|hand|side|sided)\b/gi;
+function stdExName(n){
+  const c=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+  return String(n==null?'':n).replace(SIDE_NAME_RX,(_,a,b)=>c(a)+'-'+c(b));
+}
+/* Renames every exercise in a state object to the standard spelling: library, weekly splits,
+   groups, burn rates, one-side choices and past workouts. Duplicates that only differed in
+   spelling are merged. Returns how many names changed. */
+function standardiseExerciseNames(st){
+  let changed=0;
+  const lib=new Map();   // lower-case -> the library's own spelling, so splits and logs match it exactly
+  const ren=n=>{if(typeof n!=='string')return n;let v=stdExName(n);
+    if(/\b(one|single)[\s-]+(arm|leg|hand|side|sided)\b/i.test(v)){const c=lib.get(v.toLowerCase());if(c)v=c;}if(v!==n)changed++;return v;};
+  const tr=st&&st.training;
+  if(tr&&typeof tr==='object'){
+    if(Array.isArray(tr.exercises)){const seen=new Set();
+      tr.exercises=tr.exercises.map(n=>{if(typeof n!=='string')return n;const v=stdExName(n);if(v!==n)changed++;return v;})
+        .filter(n=>{const k=String(n).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
+      tr.exercises.forEach(n=>{if(typeof n==='string')lib.set(n.toLowerCase(),n);});}
+    const fixDays=days=>{if(Array.isArray(days))days.forEach(d=>{if(d&&Array.isArray(d.ex))d.ex=[...new Set(d.ex.map(ren))];});};
+    fixDays(tr.split);
+    if(tr.splits&&typeof tr.splits==='object')Object.values(tr.splits).forEach(fixDays);
+    if(tr.groups&&typeof tr.groups==='object'){const g=tr.groups;
+      Object.keys(g).forEach(n=>{const v=ren(n);if(v===n)return;
+        const merged=[...new Set([].concat(g[v]||[],g[n]||[]))];delete g[n];g[v]=merged;});}
+    ['met','unilateral'].forEach(key=>{const o=tr[key];if(!o||typeof o!=='object')return;
+      Object.keys(o).forEach(n=>{const v=ren(n);if(v===n)return;const val=o[n];delete o[n];
+        if(!Object.keys(o).some(x=>x.toLowerCase()===v.toLowerCase()))o[v]=val;});});   // keep your existing choice if both spellings had one
+  }
+  (st&&Array.isArray(st.workouts)?st.workouts:[]).forEach(w=>{if(w&&w.steps==null&&typeof w.act==='string')w.act=ren(w.act);});
+  return changed;
+}
 function isUnilateral(name){
   const n=String(name||'').trim().toLowerCase();
   const u=S.training&&S.training.unilateral;
@@ -6064,7 +6098,7 @@ function exerciseKcal(name,load,sets,reps,min,sec){
   return Math.max(0,Math.round(kcal));
 }
 function addExercise(){
-  const name=($('#wo-name').value||'').trim();
+  const name=stdExName(($('#wo-name').value||'').trim());
   const load=parseFloat($('#wo-weight').value)||0;
   const sets=parseInt($('#wo-sets').value,10)||0;
   const reps=parseInt($('#wo-reps').value,10)||0;
@@ -6242,7 +6276,7 @@ function resetUiRefresh(){
   let b=null;try{b=JSON.parse(localStorage.getItem(RESET_BACKUP_KEY)||'null');}catch(e){}
   const row=$('#reset-undo-row');if(!row)return;
   row.hidden=!b;
-  if(b)$('#reset-undo-when').textContent=`from ${new Date(b.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${({all:'full reset',roadmap:'roadmap reset',patch:'patch',restore:'restore',recalc:'workout correction',offdays:'off-day conversion'})[b.kind]||b.kind})`;
+  if(b)$('#reset-undo-when').textContent=`from ${new Date(b.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (${({all:'full reset',roadmap:'roadmap reset',patch:'patch',restore:'restore',recalc:'workout correction',offdays:'off-day conversion',rename:'exercise rename'})[b.kind]||b.kind})`;
 }
 function resetRoadmap(){
   if(!confirm('Replace your roadmap with the default 4 sprints, starting today?\n\nYour current sprints are kept as a backup on this device.'))return;
@@ -6429,6 +6463,15 @@ async function bootApp(){
       if(c)setTimeout(()=>toast(`Improved exercise matching: ${c} past workout${c===1?'':'s'} corrected. Undo is in Backup & sync.`,6000),900);
     }
     S.metMatchV2=true;
+    try{save();}catch(_){}
+  }
+  if(!S.exNameStdV1){
+    // One spelling for one-side exercises ("One Arm" / "one-arm" -> "One-Arm"), everywhere they appear.
+    const copy=JSON.parse(JSON.stringify(S));
+    const c=standardiseExerciseNames(copy);
+    if(c){try{stashBeforeReset('rename');}catch(_){}S=copy;
+      setTimeout(()=>toast(`Exercise names tidied: ${c} spelling${c===1?'':'s'} standardised (e.g. “One-Arm”). Undo is in Backup & sync.`,6000),1200);}
+    S.exNameStdV1=true;
     try{save();}catch(_){}
   }
   if(!S.activeCat)S.activeCat='all';
