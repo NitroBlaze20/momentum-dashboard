@@ -2214,6 +2214,23 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 @media(max-width:1100px){.pg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.pg-grid2{grid-template-columns:1fr}}
 @media(max-width:420px){.pg-stat b{font-size:24px}.rv-hrow{grid-template-columns:minmax(0,1fr) repeat(7,18px) 32px;gap:4px}.rv-hrow i{width:14px;height:14px}}
+
+/* ================= Quick capture & customise sidebar ================= */
+.qc-row{display:flex;gap:8px}
+.qc-row input{flex:1;min-width:0;background:var(--deep-2);border:1px solid var(--edge-hi);border-radius:4px;color:var(--text);padding:10px 12px;font:14px var(--body)}
+.qc-row input:focus{outline:none;border-color:var(--pencil)}
+.qc-count{display:inline-block;min-width:18px;padding:0 5px;margin:0 2px;border-radius:2px;font:500 11px/16px var(--mono);text-align:center;color:var(--mist);box-shadow:inset 0 0 0 1px var(--edge-hi)}
+.pages-list{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}
+.pages-row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:4px;cursor:pointer}
+.pages-row:hover{background:rgba(170,190,210,.05)}
+.pages-row input{width:16px;height:16px;flex:none}
+.pages-row span{display:flex;flex-direction:column;gap:1px}
+.pages-row b{font-weight:500;color:var(--text);font-size:14px}
+.pages-row small{font-size:12px;color:var(--mist-dim)}
+.pages-row.fixed{cursor:default;opacity:.6}
+.pg-sub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 16px}
+.pg-sub-head .sub{margin:0}
+.nav button[hidden],.tabbar button[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
 <script>
@@ -2282,17 +2299,14 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
     </div>
     <nav class="nav" id="nav">
       <button data-go="today" class="on"><span class="ic">◎</span> Today</button>
-      <button data-go="flywheel"><span class="ic">↻</span> Flywheel</button>
       <button data-go="habits"><span class="ic">◍</span> Habits <span class="badge" id="b-hab">0</span></button>
       <button data-go="fuel"><span class="ic">◆</span> Fuel <span class="badge" id="b-fuel">0</span></button>
-      <button data-go="progress"><span class="ic">◢</span> Progress</button>
-      <button data-go="review"><span class="ic">▦</span> Weekly review <span class="badge" id="b-rev"></span></button>
       <button data-go="goals"><span class="ic">⬡</span> Goals <span class="badge" id="b-goals">0</span></button>
       <button data-go="deadlines"><span class="ic">◷</span> Calendar <span class="badge" id="b-dl">0</span></button>
-      <button data-go="capture"><span class="ic">✎</span> Capture <span class="badge" id="b-cap">0</span></button>
-      <button data-go="quotes"><span class="ic">❝</span> Quotes</button>
       <button data-go="focus"><span class="ic">◔</span> Focus</button>
-      <button id="open-sync" class="nav-util nav-section-break"><span class="ic">⤓</span> Backup &amp; sync</button>
+      <button data-go="progress"><span class="ic">◢</span> Progress <span class="badge" id="b-rev"></span></button>
+      <button id="open-pages" class="nav-util nav-section-break"><span class="ic">☰</span> Customise sidebar</button>
+      <button id="open-sync" class="nav-util"><span class="ic">⤓</span> Backup &amp; sync</button>
       <button id="cloud-refresh" class="nav-util"><span class="ic">⟳</span> Refresh from cloud</button>
       <button id="cloud-save" class="nav-util"><span class="ic">☁</span> Save to cloud</button>
       <button id="auth-logout" class="nav-util"><span class="ic">⏻</span> Log out</button>
@@ -2331,10 +2345,20 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
         <div>
           <div class="card glass">
             <div class="card-head">
-              <h3>Deep focus — the vital few</h3>
-              <button class="act" data-go="flywheel">Manage focus →</button>
+              <h3>★ Starred goals</h3>
+              <button class="act" data-go="goals">All goals →</button>
             </div>
             <div id="focus-list"></div>
+          </div>
+          <div class="card glass qc-card" style="margin-top:20px">
+            <div class="card-head">
+              <h3>Quick capture</h3>
+              <button class="act" data-go="capture">Inbox <span class="qc-count" id="b-cap">0</span> →</button>
+            </div>
+            <div class="qc-row">
+              <input type="text" id="qc-text" placeholder="A thought, a to-do, a worry… press Enter to park it" autocomplete="off" enterkeyhint="done">
+              <button class="btn" id="qc-add">Park</button>
+            </div>
           </div>
           <div class="card glass" style="margin-top:20px">
             <div class="card-head">
@@ -2354,55 +2378,6 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       </div>
     </section>
 
-    <!-- FLYWHEEL -->
-    <section class="panel" id="p-flywheel">
-      <div class="eyebrow">The loop that keeps turning</div>
-      <h2 class="h2">Flywheel</h2>
-      <p class="sub">Set your 5 Deep Focus goals here and assign the days you'll work on each. Today only shows what's scheduled for today.</p>
-      <div class="today-grid">
-        <div>
-          <div class="card glass">
-            <div class="card-head"><h3>Your 5 Deep Focus goals</h3></div>
-            <div id="fw-focus-list"></div>
-          </div>
-          <div class="card glass" style="margin-top:20px">
-            <div class="card-head"><h3>Add a goal to focus</h3></div>
-            <div class="fw-term-filter" id="fw-term-filter"></div>
-            <div class="fw-add-row" style="position:relative">
-              <input type="text" id="fw-goal-search" placeholder="Search your goals…" autocomplete="off">
-              <div id="fw-goal-suggest" class="ms-drop"></div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div class="card">
-            <div class="wheel-wrap">
-              <div class="wheel">
-                <svg viewBox="0 0 300 300" id="wheel-svg" aria-label="Momentum flywheel">
-                  <defs>
-                    <linearGradient id="flow" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#e7eaee"/>
-                      <stop offset="100%" stop-color="#6fd3ff"/>
-                    </linearGradient>
-                  </defs>
-                  <circle class="ring-track" cx="150" cy="150" r="112"/>
-                  <circle class="ring-flow" cx="150" cy="150" r="112"/>
-                  <g id="stages"></g>
-                </svg>
-                <div class="wheel-center">
-                  <div class="n" id="wheel-n">0</div>
-                  <div class="l">in motion</div>
-                </div>
-              </div>
-              <div class="wheel-tip" id="wheel-tip">Tap a stage of the loop to see how to keep it turning.</div>
-              <button class="review-btn" id="open-review">↻ Turn the wheel — weekly review</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- QUOTES -->
     <section class="panel" id="p-quotes">
       <div class="eyebrow">Your own words, your own database</div>
       <h2 class="h2">Quotes</h2>
@@ -2427,7 +2402,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
     <section class="panel" id="p-habits">
       <div class="eyebrow">Consistency over intensity</div>
       <h2 class="h2">Habits</h2>
-      <p class="sub">The flywheel runs on small daily turns. Check these off each day — the streak is momentum you can actually see. Missing a day doesn't erase the run; just start the next turn.</p>
+      <p class="sub">Small daily turns. Check these off each day — the streak is momentum you can actually see. Missing a day doesn't erase the run; just start the next turn.</p>
       <div class="card heat-card">
         <div class="heat-top">
           <div><div class="heat-title">Consistency map</div><div class="heat-stats" id="heat-stats"></div></div>
@@ -2553,7 +2528,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
     <section class="panel" id="p-goals">
       <div class="eyebrow">Everything, contained</div>
       <h2 class="h2">Goals</h2>
-      <p class="sub">Your whole board lives here. Star up to five to make them today's focus — that's the only decision that matters right now.</p>
+      <p class="sub">Your whole board lives here. Star the goals you're working on right now and they show up on Today.</p>
       <div class="goals-views" role="group" aria-label="Goals view">
         <button class="gv-btn" data-goalsview="list" aria-pressed="true">☰ List</button>
         <button class="gv-btn" data-goalsview="board" aria-pressed="false">▦ Board</button>
@@ -2673,11 +2648,39 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       <div class="eyebrow">How it's going</div>
       <div class="pg-head">
         <h2 class="h2">Progress</h2>
+        <div class="pg-range pg-mode" role="tablist" aria-label="View">
+          <button data-pgmode="week" role="tab">This week</button><button data-pgmode="trends" role="tab">Trends</button>
+        </div>
+      </div>
+      <div id="pg-week-view">
+        <div class="pg-sub-head">
+          <p class="sub">Monday to Sunday: focus, training, food and habits.</p>
+          <div class="rv-nav">
+            <button class="cal-arrow" id="rv-prev" aria-label="Previous week">‹</button>
+            <span id="rv-title"></span>
+            <button class="cal-arrow" id="rv-next" aria-label="Next week">›</button>
+          </div>
+        </div>
+        <div id="rv-body"></div>
+        <div class="pg-grid2">
+          <div class="card pg-card">
+            <div class="card-head"><h3>Notes for this week</h3></div>
+            <textarea id="rv-note" rows="4" placeholder="What went well? What will you change next week?"></textarea>
+          </div>
+          <div class="card pg-card rv-cta">
+            <div class="card-head"><h3>Next week</h3></div>
+            <p id="rv-wheel-state"></p>
+            <button class="review-btn" id="rv-wheel">★ Plan next week — choose starred goals</button>
+          </div>
+        </div>
+      </div>
+      <div id="pg-trends-view">
+      <div class="pg-sub-head">
+        <p class="sub">Weight, calorie balance, training and focus over time, from what you already log.</p>
         <div class="pg-range" role="group" aria-label="Time range">
           <button data-pgrange="4w">4 weeks</button><button data-pgrange="12w">12 weeks</button><button data-pgrange="6m">6 months</button>
         </div>
       </div>
-      <p class="sub">Your weight, calorie balance, training and focus over time, from what you already log.</p>
       <div class="pg-weigh">
         <label for="pg-weight">Today's weight</label>
         <input type="number" id="pg-weight" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg">
@@ -2685,30 +2688,6 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
         <button class="btn" id="pg-weight-log">Log</button>
       </div>
       <div id="pg-body"></div>
-    </section>
-
-    <section class="panel" id="p-review">
-      <div class="eyebrow">Look back, then turn the wheel</div>
-      <div class="pg-head">
-        <h2 class="h2">Weekly review</h2>
-        <div class="rv-nav">
-          <button class="cal-arrow" id="rv-prev" aria-label="Previous week">‹</button>
-          <span id="rv-title"></span>
-          <button class="cal-arrow" id="rv-next" aria-label="Next week">›</button>
-        </div>
-      </div>
-      <p class="sub">A Monday-to-Sunday summary of your focus, training, food and habits.</p>
-      <div id="rv-body"></div>
-      <div class="pg-grid2">
-        <div class="card pg-card">
-          <div class="card-head"><h3>Notes for this week</h3></div>
-          <textarea id="rv-note" rows="4" placeholder="What went well? What will you change next week?"></textarea>
-        </div>
-        <div class="card pg-card rv-cta">
-          <div class="card-head"><h3>Next week</h3></div>
-          <p id="rv-wheel-state"></p>
-          <button class="review-btn" id="rv-wheel">↻ Turn the wheel — pick next week's focus</button>
-        </div>
       </div>
     </section>
 
@@ -2731,28 +2710,38 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 
 <nav class="tabbar" aria-label="Main">
   <button data-go="today" class="on"><span class="ic">◎</span><span>Today</span></button>
-  <button data-go="habits"><span class="ic">◍</span><span>Habits</span></button>
   <button data-go="fuel"><span class="ic">◆</span><span>Fuel</span></button>
-  <button data-go="goals"><span class="ic">⬡</span><span>Goals</span></button>
+  <button data-go="habits"><span class="ic">◍</span><span>Habits</span></button>
+  <button data-go="focus"><span class="ic">◔</span><span>Focus</span></button>
   <button id="tab-more" aria-label="More pages and settings" aria-controls="side"><span class="ic">☰</span><span>More</span></button>
 </nav>
+
+<!-- Customise sidebar -->
+<div class="overlay" id="pages-overlay" role="dialog" aria-modal="true" aria-labelledby="pages-h">
+  <div class="modal pages-modal">
+    <h3 id="pages-h">Customise sidebar</h3>
+    <p class="lead">Untick pages you don't use. They're only hidden from the menu: nothing is deleted, and you can bring them back here any time.</p>
+    <div class="pages-list" id="pages-list"></div>
+    <div class="modal-foot"><button class="btn" id="pages-done">Done</button></div>
+  </div>
+</div>
 
 <!-- Review modal -->
 <div class="overlay" id="overlay">
   <div class="modal">
-    <h3>Weekly review</h3>
-    <p class="lead">Five quiet minutes. This is the turn of the wheel that makes next week easier.</p>
+    <h3>Plan next week</h3>
+    <p class="lead">Choose what you'll work on, and park anything that's on your mind.</p>
     <div class="rev-q">
-      <label>1 · What's been weighing on you?</label>
-      <textarea id="rev-worry" placeholder="Name it. We'll park it in Capture so it stops circling."></textarea>
+      <label>1 · Anything on your mind?</label>
+      <textarea id="rev-worry" placeholder="Optional. It goes to your Capture inbox."></textarea>
     </div>
     <div class="rev-q">
-      <label>2 · Pick up to 5 things for next week's focus</label>
+      <label>2 · Star the goals for next week</label>
       <div class="rev-pick" id="rev-pick"></div>
     </div>
     <div class="modal-foot">
       <button class="btn ghost" id="rev-cancel">Not now</button>
-      <button class="btn" id="rev-save">Set next week in motion</button>
+      <button class="btn" id="rev-save">Save plan</button>
     </div>
   </div>
 </div>
@@ -3182,7 +3171,6 @@ function render(){
   syncDeficitHabit();
   renderBadges();
   if(view==='today')renderToday();
-  if(view==='flywheel')renderFlywheel();
   if(view==='quotes')renderQuotes();
   if(view==='habits')renderHabits();
   if(view==='fuel')renderFuel();
@@ -3190,8 +3178,11 @@ function render(){
   if(view==='deadlines'){renderDeadlines();applyDlView();}
   if(view==='capture')renderCapture();
   if(view==='focus')renderFocus();
-  if(view==='progress')renderProgress();
-  if(view==='review')renderReview();
+  if(view==='progress'){const wk=S.progressMode!=='trends';
+    $('#pg-week-view').hidden=!wk;$('#pg-trends-view').hidden=wk;
+    $$('[data-pgmode]').forEach(b=>{const on=(b.dataset.pgmode==='week')===wk;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+    if(wk)renderReview();else renderProgress();}
+  try{applyPages();}catch(e){}
   try{renderReviewBadge();}catch(e){}
   save();
 }
@@ -3316,7 +3307,7 @@ function renderToday(){
   const total=S.goals.length;
   const grounds=[
     `You have <b>${total}</b> goals captured. Today you only owe yourself the starred few.`,
-    `${done} done, ${open} ahead. The wheel only needs one good push at a time.`,
+    `${done} done, ${open} ahead. One good push at a time.`,
     `Everything is written down and safe. Nothing is lost. Breathe — then pick your focus.`
   ];
   $('#greet-ground').innerHTML=grounds[done%grounds.length].replace(/<b>/g,'<b style="color:var(--sand);font-style:normal">').replace(/<\/b>/g,'</b>');
@@ -3339,15 +3330,12 @@ function renderToday(){
   const todayAbbr=DOW[new Date().getDay()];
   const fl=$('#focus-list');
   const starred=S.goals.filter(g=>g.star);
-  const todaysFocus=starred.filter(g=>!g.focusDays||!g.focusDays.length||g.focusDays.includes(todayAbbr));
   if(!starred.length){
-    fl.innerHTML=`<div class="empty">No focus set yet.<br><b>Star up to five goals</b> and they'll appear here as today's only job.</div>`;
-  }else if(!todaysFocus.length){
-    fl.innerHTML=`<div class="empty">Nothing scheduled for today (${todayAbbr}) — your ${starred.length} starred goal${starred.length>1?'s are':' is'} assigned to other days.</div>`;
+    fl.innerHTML=`<div class="empty">Nothing starred yet.<br>Tap <b>☆</b> on any goal you're working on now and it shows up here.</div>`;
   }else{
-    fl.innerHTML=todaysFocus.map(g=>{
+    fl.innerHTML=starred.map(g=>{
       const nextSub=(g.subs||[]).find(s=>!s.done);
-      const dayTag=(g.focusDays&&g.focusDays.length)?`<span class="focus-days">${g.focusDays.join(' · ')}</span>`:'';
+      const dayTag='';
       return `
       <div class="focus-item" data-id="${g.id}">
         <div class="chk ${g.done?'done':''}" data-act="toggle"></div>
@@ -3561,7 +3549,7 @@ function renderGoals(){
       :key==='roadmap'?S.goals.filter(g=>!g.done&&g.cat==='Roadmap').length
       :S.goals.filter(g=>!g.done&&g.term===key).length;
     return `<button class="term-chip ${key} ${S.activeTerm===key?'on':''}" data-term="${key}">${label} <span class="ct">${cnt}</span></button>`;
-  }).join('')+`<button class="term-chip fixed ${S.focusedOnly?'on':''}" data-focusedtoggle="1">★ Focused in Flywheel <span class="ct">${focusedCnt}</span></button>`;
+  }).join('')+`<button class="term-chip fixed ${S.focusedOnly?'on':''}" data-focusedtoggle="1">★ Starred <span class="ct">${focusedCnt}</span></button>`;
 
   const body=$('#goals-body');
   const board=S.goalsView==='board';
@@ -5009,7 +4997,6 @@ document.addEventListener('click',e=>{
   const k=a.dataset.kb;
   if(k==='done'){g.done?(g.done=false):completeGoal(g);render();return;}
   if(k==='star'){
-    if(!g.star&&S.goals.filter(x=>x.star&&!x.done).length>=5){toast('Five is the limit — that’s the point.');return;}
     g.star=!g.star;if(g.star)autoLinkHealthGoal(g);render();return;}
   if(k==='subs'){openGoals.add(String(g.id));S.goalsView='list';S.activeCat=g.cat;render();save();
     setTimeout(()=>{const el=document.querySelector(`.goal[data-id="${g.id}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);return;}
@@ -5096,10 +5083,10 @@ function kbBulk(k){
   if(k==='done'){const undo=gs.every(g=>g.done);gs.forEach(g=>{if(undo)g.done=false;else{g.done=true;g.star=false;}});
     toast(undo?`${gs.length} marked not done.`:`${gs.length} marked done.`);}
   if(k==='star'){
-    if(gs.every(g=>g.star)){gs.forEach(g=>g.star=false);toast('Removed from focus.');}
-    else{let room=5-S.goals.filter(x=>x.star&&!x.done).length,added=0;
-      gs.forEach(g=>{if(!g.star&&!g.done&&room>0){g.star=true;autoLinkHealthGoal(g);room--;added++;}});
-      toast(room<=0&&added<gs.filter(g=>!g.star).length+added?`Focused ${added} — five is the limit.`:`Focused ${added}.`);}
+    if(gs.every(g=>g.star)){gs.forEach(g=>g.star=false);toast('Unstarred.');}
+    else{let added=0;
+      gs.forEach(g=>{if(!g.star&&!g.done){g.star=true;autoLinkHealthGoal(g);added++;}});
+      toast(`Starred ${added}.`);}
   }
   if(k==='delete'){
     const subs=gs.reduce((n,g)=>n+(g.subs||[]).length,0),sprints=gs.some(g=>g.cat==='Roadmap');
@@ -5369,6 +5356,8 @@ function deleteFromEditor(){
 
 /* ---------------- Events ---------------- */
 function go(v){
+  if(v==='review'){S.progressMode='week';v='progress';}   // pages that were merged away
+  if(v==='flywheel')v='goals';
   if(!$('#p-'+v))return;
   view=v;
   if(v!=='goals'){kbSel.clear();kbSelMode=false;const sb=document.getElementById('kb-selbar');if(sb)sb.classList.remove('show');}
@@ -5435,7 +5424,6 @@ document.addEventListener('click',e=>{
     const g=findGoal(fwPick.dataset.fwpick);
     if(g){
       const starredCount=S.goals.filter(x=>x.star&&!x.done).length;
-      if(starredCount>=5){toast('Five is the limit — that\u2019s the point.');return;}
       g.star=true;
       autoLinkHealthGoal(g);
       const sEl=$('#fw-goal-search');if(sEl)sEl.value='';
@@ -5486,7 +5474,6 @@ document.addEventListener('click',e=>{
       if(act.dataset.act==='cycleterm'){g.term=!g.term?'short':g.term==='short'?'long':g.term==='long'?'fixed':null;render();return;}
       if(act.dataset.act==='star'){
         const starredCount=S.goals.filter(x=>x.star&&!x.done).length;
-        if(!g.star&&starredCount>=5){toast('Five is the limit — that\u2019s the point.');return;}
         g.star=!g.star;
         if(g.star)autoLinkHealthGoal(g);
         render();return;
@@ -6418,18 +6405,18 @@ function saveGoalTitleEdit(g){
 /* ---------------- Review modal ---------------- */
 let revPick=[];
 function openReview(){
-  revPick=[];
+  revPick=S.goals.filter(g=>g.star&&!g.done).map(g=>g.id);
   $('#rev-worry').value='';
   const pick=$('#rev-pick');
   const opts=S.goals.filter(g=>!g.done);
-  pick.innerHTML=opts.map(g=>`<div class="opt" data-id="${g.id}"><span class="mk"></span><span>${esc(g.title)}</span><small>${esc(g.cat)}</small></div>`).join('');
+  pick.innerHTML=opts.map(g=>`<div class="opt${revPick.includes(g.id)?' sel':''}" data-id="${g.id}"><span class="mk"></span><span>${esc(g.title)}</span><small>${esc(g.cat)}</small></div>`).join('');
   $('#overlay').classList.add('on');
 }
 function closeReview(){$('#overlay').classList.remove('on');}
 $('#rev-pick').addEventListener('click',e=>{
   const opt=e.target.closest('.opt');if(!opt)return;const id=+opt.dataset.id;
   if(revPick.includes(id)){revPick=revPick.filter(x=>x!==id);opt.classList.remove('sel');}
-  else{if(revPick.length>=5){toast('Five for next week — keep the wheel light.');return;}revPick.push(id);opt.classList.add('sel');}
+  else{revPick.push(id);opt.classList.add('sel');}
 });
 $('#rev-save').addEventListener('click',()=>{
   const worry=$('#rev-worry').value.trim();
@@ -6437,7 +6424,7 @@ $('#rev-save').addEventListener('click',()=>{
   S.goals.forEach(g=>{g.star=false;});
   revPick.forEach(id=>{const g=findGoal(id);if(g)g.star=true;});
   S.reviews.push({ts:Date.now(),focus:revPick.slice()});
-  closeReview();go('today');toast('Next week is in motion. ↻');
+  closeReview();render();toast(`Planned: ${revPick.length} goal${revPick.length===1?'':'s'} starred.`);
 });
 
 /* ---------------- Backup & sync ---------------- */
@@ -6843,6 +6830,7 @@ function renderProgress(){
 }
 document.addEventListener('click',e=>{
   const r=e.target.closest('[data-pgrange]');if(r){S.progressRange=r.dataset.pgrange;render();return;}
+  const md=e.target.closest('[data-pgmode]');if(md){S.progressMode=md.dataset.pgmode;render();return;}
   if(e.target.closest('#pg-weight-log')){const el=$('#pg-weight');if(logWeight(parseFloat(el.value))){el.value='';render();toast('Weight logged for today.');}else toast('Enter your weight in kg.');}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pg-weight'){e.preventDefault();$('#pg-weight-log').click();}});
@@ -6886,10 +6874,10 @@ function renderReview(){
   </div>`:'<div class="pg-empty">No habits yet — add some in Habits.</div>'}</div>`;
   // deep focus goals
   const starred=(S.goals||[]).filter(g=>g.star&&!g.done);
-  h+=`<div class="card pg-card"><div class="card-head"><h3>Deep focus</h3><span class="pg-note">${starred.length} of 5 slots</span></div>${starred.length?`<div class="rv-goals">${starred.map(g=>{
+  h+=`<div class="card pg-card"><div class="card-head"><h3>★ Starred goals</h3><span class="pg-note">${starred.length} starred</span></div>${starred.length?`<div class="rv-goals">${starred.map(g=>{
       const subs=g.subs||[],dn=subs.filter(x=>x.done).length,pct=subs.length?Math.round(dn/subs.length*100):null;
       return `<div class="rv-goal"><div class="rv-gtop"><span>${esc(g.title)}</span><b>${pct!=null?dn+'/'+subs.length:''}</b></div>${pct!=null?`<div class="rv-bar"><i style="width:${pct}%"></i></div>`:''}<small>${esc(g.cat||'')}${g.focusDays&&g.focusDays.length?' · '+esc(g.focusDays.join(' · ')):''}</small></div>`;}).join('')}</div>`
-    :'<div class="pg-empty">No Deep Focus goals picked. Turn the wheel below to choose up to five.</div>'}</div></div>`;
+    :'<div class="pg-empty">Nothing starred. Use Plan next week below, or tap ☆ on a goal.</div>'}</div></div>`;
   // highlights
   const hl=[];
   const pbs=personalBests().filter(b=>b.prev!=null&&days.includes(b.date));
@@ -6904,7 +6892,7 @@ function renderReview(){
   box.innerHTML=h;
   const note=$('#rv-note');if(note&&document.activeElement!==note){note.value=(S.weekNotes&&S.weekNotes[ws])||'';note.dataset.week=ws;}
   const done=reviewedWeek(ws);
-  const cta=$('#rv-wheel-state');if(cta)cta.textContent=done?'You turned the wheel this week. You can do it again any time.':'Pick next week\u2019s Deep Focus goals and park anything weighing on you.';
+  const cta=$('#rv-wheel-state');if(cta)cta.textContent=done?'You planned this week already. You can change it any time.':'Choose the goals you\u2019ll star for next week.';
 }
 function renderReviewBadge(){
   const b=$('#b-rev');if(!b)return;
@@ -6918,7 +6906,50 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='rv-note'){S.weekNotes=S.weekNotes&&typeof S.weekNotes==='object'?S.weekNotes:{};
   const k=e.target.dataset.week||pgWeekStart(todayKey()),v=e.target.value;if(v.trim())S.weekNotes[k]=v;else delete S.weekNotes[k];save();}});
-let _pgResize;window.addEventListener('resize',()=>{clearTimeout(_pgResize);_pgResize=setTimeout(()=>{if(view==='progress')renderProgress();if(view==='review')renderReview();},150);});
+let _pgResize;window.addEventListener('resize',()=>{clearTimeout(_pgResize);_pgResize=setTimeout(()=>{if(view==='progress')render();},150);});
+
+/* ---------------- Customise sidebar & quick capture ---------------- */
+const PAGES=[
+  {id:'today',name:'Today',note:'Always shown',fixed:true},
+  {id:'goals',name:'Goals',note:'Your goals, checklists and roadmap'},
+  {id:'deadlines',name:'Calendar',note:'Deadlines, sprints and your events'},
+  {id:'habits',name:'Habits',note:'Daily check-offs and streaks'},
+  {id:'fuel',name:'Fuel',note:'Meals, exercise and body stats'},
+  {id:'focus',name:'Focus',note:'Pomodoro timer and site blocker'},
+  {id:'progress',name:'Progress',note:'This week, trends and personal bests'}
+];
+function hiddenPages(){return Array.isArray(S&&S.hiddenPages)?S.hiddenPages:[];}
+function applyPages(){
+  const hid=hiddenPages();
+  $$('.nav button[data-go], .tabbar button[data-go]').forEach(b=>{b.hidden=hid.includes(b.dataset.go);});
+}
+function openPages(){
+  const hid=hiddenPages();
+  $('#pages-list').innerHTML=PAGES.map(pg=>`<label class="pages-row${pg.fixed?' fixed':''}"><input type="checkbox" data-page="${pg.id}"${hid.includes(pg.id)?'':' checked'}${pg.fixed?' disabled':''}><span><b>${esc(pg.name)}</b><small>${esc(pg.note)}</small></span></label>`).join('');
+  $('#pages-overlay').classList.add('on');
+}
+function closePages(){$('#pages-overlay').classList.remove('on');}
+document.addEventListener('change',e=>{
+  const c=e.target.closest&&e.target.closest('[data-page]');if(!c)return;
+  const id=c.dataset.page,hid=hiddenPages().filter(x=>x!==id);
+  if(!c.checked)hid.push(id);
+  S.hiddenPages=hid;applyPages();save();
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#open-pages')){openPages();return;}
+  if(e.target.closest('#pages-done')||e.target.id==='pages-overlay'){closePages();return;}
+  if(e.target.closest('#qc-add')){quickCapture();return;}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#pages-overlay').classList.contains('on'))closePages();
+  if(e.key==='Enter'&&e.target.id==='qc-text'){e.preventDefault();quickCapture();}
+});
+function quickCapture(){
+  const el=$('#qc-text'),v=(el.value||'').trim();
+  if(!v){el.focus();return;}
+  S.dumps.push({id:Date.now(),text:v,ts:Date.now()});el.value='';
+  render();toast('Parked in your inbox.');
+}
 
 /* ---------------- Installable app (PWA) ---------------- */
 const IS_STANDALONE=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
