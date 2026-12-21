@@ -2120,7 +2120,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 }
 @media(prefers-reduced-motion:reduce){.side{transition:none!important}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
 <script>
 /* Detect Chrome's forced/auto dark mode (it ignores our colours and recolours lines & fills).
    If active, <html> gets .forced-dark and the CSS swaps in SVG-drawn lines, which Chrome leaves alone. */
@@ -2711,7 +2711,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.6/Sortable.min.js" integrity="sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU" crossorigin="anonymous"></script>
 <script>
 /* ==========================================================================
    MOMENTUM — architecture overview
@@ -2788,23 +2788,35 @@ async function forceSaveToCloud(){
   toast('Saving to cloud…');
   try{
     const json=JSON.stringify(S);
-    const{error}=await sb.from('momentum_state').upsert({user_id:currentUserId,data:json,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    noteSent(json);savesInFlight++;
+    let error;
+    try{({error}=await sb.from('momentum_state').upsert({user_id:currentUserId,data:json,updated_at:new Date().toISOString()},{onConflict:'user_id'}));}
+    finally{savesInFlight--;}
     if(error){console.error('Supabase save error:',error);toast('Couldn\u2019t save to the cloud. Check your connection and try again.');return;}
     try{localStorage.setItem(KEY,json);}catch(e){}
     toast('Saved to the cloud — your other device can now pull this with Refresh.');
   }catch(e){toast('Couldn\u2019t save to the cloud. Check your connection and try again.');}
 }
 let saveTimer=null;
+/* Sync guard: remember what this device recently sent, and whether an edit is still on its way.
+   Without it, the realtime echo of an older save could replace newer edits on screen, and a
+   change from another device could wipe an edit made in the 300 ms before it was saved. */
+const sentRecently=[];let savesInFlight=0;
+function noteSent(json){sentRecently.push(json);if(sentRecently.length>20)sentRecently.shift();}
+function localEditPending(){return saveTimer!==null||savesInFlight>0;}
 function save(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
+    saveTimer=null;
     const json=JSON.stringify(S);
     try{localStorage.setItem(KEY,json);}catch(e){}
     if(sb&&currentUserId){
+      noteSent(json);savesInFlight++;
       try{
         const{error}=await sb.from('momentum_state').upsert({user_id:currentUserId,data:json,updated_at:new Date().toISOString()},{onConflict:'user_id'});
         if(error){console.error('Supabase save error:',error);toast('Couldn\u2019t save to the cloud — check your connection or RLS policy.',5000);}
       }catch(e){console.error('Supabase save exception:',e);toast('Couldn\u2019t save to the cloud — check your connection.',5000);}
+      finally{savesInFlight--;}
     }
   },300);
 }
@@ -6452,10 +6464,13 @@ function subscribeRealtime(){
     .on('postgres_changes',
       {event:'*',schema:'public',table:'momentum_state',filter:'user_id=eq.'+currentUserId},
       (payload)=>{
-        // ignore the echo of our own just-made save; only react to a genuinely newer row
+        // only react to a genuinely newer row from another device
         if(payload.new&&payload.new.data){
+          const raw=payload.new.data;
+          if(sentRecently.includes(raw))return;   // echo of one of our own saves (may arrive after newer edits)
+          if(localEditPending())return;           // an edit here is about to be saved and wins (last save wins)
           try{
-            const incoming=JSON.parse(payload.new.data);
+            const incoming=JSON.parse(raw);
             if(JSON.stringify(incoming)!==JSON.stringify(S)){
               S=incoming;
               try{localStorage.setItem(KEY,payload.new.data);}catch(e){}
@@ -7102,10 +7117,10 @@ function blockerIcon(size){
   x.fillText('🎯',size/2,size*0.54);
   return c.toDataURL('image/png').split(',')[1];
 }
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+function loadScript(src,integrity){return new Promise((ok,no)=>{const s=document.createElement('script');if(integrity){s.integrity=integrity;s.crossOrigin='anonymous';}s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 async function downloadBlocker(){
   try{
-    if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG');
     const z=new JSZip();const files=blockerFiles();Object.keys(files).forEach(k=>z.file(k,files[k]));
     [16,32,48,128].forEach(n=>z.file(`momentum-blocker/icons/${n}.png`,blockerIcon(n),{base64:true}));
     const blob=await z.generateAsync({type:'blob'});
