@@ -2119,6 +2119,101 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
   .hab-week{padding-left:0}
 }
 @media(prefers-reduced-motion:reduce){.side{transition:none!important}}
+
+/* ================= Sync status ================= */
+.side-foot .store .dot{transition:background .2s,box-shadow .2s}
+.store.sync-saving .dot,.mbar-sync.sync-saving{background:var(--pencil);box-shadow:0 0 8px rgba(111,211,255,.6);animation:syncPulse 1s ease-in-out infinite}
+.store.sync-offline .dot,.mbar-sync.sync-offline{background:var(--amber);box-shadow:0 0 8px rgba(232,163,61,.5)}
+.store.sync-error .dot,.mbar-sync.sync-error{background:var(--red);box-shadow:0 0 8px rgba(255,93,93,.5)}
+.store.sync-local .dot,.mbar-sync.sync-local{background:var(--mist-dim);box-shadow:none}
+.store.sync-error,.store.sync-offline{color:var(--mist)}
+.mbar-sync{display:none;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6);flex:none}
+@media(max-width:760px){.mbar-sync{display:block}}
+@keyframes syncPulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.store.sync-saving .dot,.mbar-sync.sync-saving{animation:none}}
+/* ================= Progress & weekly review ================= */
+.pg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pg-range{display:inline-flex;border:1px solid var(--edge-hi);border-radius:3px;padding:2px;gap:2px;background:rgba(0,0,0,.25)}
+.pg-range button{background:none;border:0;border-radius:2px;color:var(--mist);font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;cursor:pointer}
+.pg-range button:hover{color:#fff}
+.pg-range button.on{background:rgba(111,211,255,.12);color:var(--pencil);box-shadow:inset 0 0 0 1px rgba(111,211,255,.35)}
+.pg-weigh{display:flex;align-items:center;gap:8px;margin:4px 0 18px;flex-wrap:wrap;font-size:13px;color:var(--mist)}
+.pg-weigh label{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist-dim)}
+.pg-weigh input{width:96px;background:var(--deep-2);border:1px solid var(--edge-hi);border-radius:4px;color:var(--text);padding:8px 10px;font:14px var(--body)}
+.pg-weigh input:focus{outline:none;border-color:var(--pencil)}
+.pg-weigh .btn{padding:7px 16px}
+.pg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pg-stat{background:linear-gradient(180deg,var(--panel-top),var(--panel));border:1px solid var(--edge);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pg-stat b{font:300 28px/1.1 var(--mono);letter-spacing:-.03em;color:var(--text);font-variant-numeric:tabular-nums}
+.pg-stat b small{font-size:13px;color:var(--mist-dim);letter-spacing:0;margin-left:2px}
+.pg-stat span{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.pg-stat i{font-style:normal;font-size:12px;color:var(--mist-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.pg-grid2>*{min-width:0}
+.pg-card{margin-bottom:16px}.pg-grid2 .pg-card{margin-bottom:0}
+.pg-card .card-head{gap:10px;flex-wrap:wrap}
+.pg-note{font-size:12px;color:var(--mist-dim)}
+.pg-legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mist)}
+.pg-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px}
+.pg-legend .lg-def{background:var(--pencil)}.pg-legend .lg-sur{background:var(--amber)}
+.pg-chart{width:100%;min-height:60px}
+.pg-svg{display:block;max-width:100%;overflow:visible}
+.pg-grid{stroke:rgba(170,190,210,.1);stroke-width:1}
+.pg-grid.zero{stroke:rgba(170,190,210,.32)}
+.pg-ax{fill:var(--mist-dim);font:10px var(--mono);font-variant-numeric:tabular-nums}
+.pg-bar{fill:var(--pencil);opacity:.85;transition:opacity .12s}
+.pg-bar.sur{fill:var(--amber)}
+.pg-bar.foc{fill:#4ade80}
+.pg-col:hover .pg-bar{opacity:1}
+.pg-hit{fill:transparent;cursor:crosshair}
+.pg-col:hover .pg-hit{fill:rgba(170,190,210,.05)}
+.pg-line{fill:none;stroke:var(--pencil);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pg-dot{fill:var(--pencil);stroke:var(--panel);stroke-width:2}
+.pg-goal{stroke:var(--mist);stroke-width:1.25;stroke-dasharray:4 4;opacity:.7}
+.pg-goal-t{fill:var(--mist)}
+.pg-cross{stroke:rgba(170,190,210,.35);stroke-width:1;opacity:0}
+.pg-col:hover .pg-cross{opacity:1}
+.pg-empty{padding:22px 4px;color:var(--mist-dim);font-size:13px;line-height:1.5}
+.pg-tip{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;background:#0b0d10;border:1px solid var(--edge-hi);border-radius:4px;padding:8px 10px;
+  box-shadow:0 12px 28px -10px rgba(0,0,0,.85);font-size:12.5px;line-height:1.45;color:var(--mist);display:flex;flex-direction:column;gap:1px;max-width:260px}
+.pg-tip[hidden]{display:none}
+.pg-tip>b{color:var(--text);font-weight:600;margin-bottom:2px}
+.pg-tip b b,.pg-tip span b{color:var(--text)}
+.pg-tbl{margin-top:8px;font-size:12px}
+.pg-tbl summary{cursor:pointer;color:var(--mist-dim);font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;list-style:none;display:inline-block;padding:4px 0}
+.pg-tbl summary::-webkit-details-marker{display:none}
+.pg-tbl summary:hover{color:var(--pencil)}
+.pg-tbl-wrap{max-height:240px;overflow:auto;margin-top:6px}
+.pg-card table{width:100%;border-collapse:collapse;font-size:13px}
+.pg-card th{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist-dim);text-align:left;padding:6px 8px;border-bottom:1px solid var(--edge);position:sticky;top:0;background:var(--panel)}
+.pg-card td{padding:7px 8px;border-bottom:1px solid rgba(170,190,210,.06);color:var(--text)}
+.pg-card .n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+.pg-new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:2px;font:600 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pencil);box-shadow:inset 0 0 0 1px rgba(111,211,255,.4)}
+.rv-nav{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.06em;color:var(--mist)}
+.rv-nav button:disabled{opacity:.3;cursor:default}
+.rv-hab{display:flex;flex-direction:column;gap:6px}
+.rv-hrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,22px) 38px;align-items:center;gap:6px}
+.rv-hrow em{font:500 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mist-dim);font-style:normal;text-align:center}
+.rv-hrow em.today{color:var(--pencil)}
+.rv-hname{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-hrow i{width:16px;height:16px;border-radius:3px;justify-self:center;background:rgba(170,190,210,.08)}
+.rv-hrow i.on{background:var(--pencil);box-shadow:0 0 8px rgba(111,211,255,.35)}
+.rv-hrow i.fut{background:none;box-shadow:inset 0 0 0 1px rgba(170,190,210,.12)}
+.rv-hrow b{font:400 12px var(--mono);color:var(--mist);text-align:right}
+.rv-goals{display:flex;flex-direction:column;gap:12px}
+.rv-gtop{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.rv-gtop b{font:400 12px var(--mono);color:var(--mist)}
+.rv-bar{height:4px;border-radius:2px;background:rgba(170,190,210,.1);margin:6px 0 4px;overflow:hidden}
+.rv-bar i{display:block;height:100%;background:var(--pencil);border-radius:2px}
+.rv-goal small{font-size:11.5px;color:var(--mist-dim)}
+.rv-hl{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--mist)}
+.rv-hl b{color:var(--text);font-weight:600}
+#rv-note{width:100%;background:var(--deep-2);border:1px solid var(--edge-hi);border-radius:4px;color:var(--text);padding:10px 12px;font:14px/1.5 var(--body);resize:vertical}
+#rv-note:focus{outline:none;border-color:var(--pencil)}
+.rv-cta p{color:var(--mist);font-size:13.5px;margin-bottom:14px}
+@media(max-width:1100px){.pg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.pg-grid2{grid-template-columns:1fr}}
+@media(max-width:420px){.pg-stat b{font-size:24px}.rv-hrow{grid-template-columns:minmax(0,1fr) repeat(7,18px) 32px;gap:4px}.rv-hrow i{width:14px;height:14px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
 <script>
@@ -2162,6 +2257,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 <g filter="url(#lgwm)" opacity=".55"><rect x="3" y="5.5" width="15" height="5.4" rx="2.7" fill="#6fd3ff"/><rect x="3" y="13.3" width="23" height="5.4" rx="2.7" fill="#2f7bff"/><rect x="3" y="21.1" width="18.5" height="5.4" rx="2.7" fill="#5a4dff"/></g>
 <rect x="3" y="5.5" width="15" height="5.4" rx="2.7" fill="url(#lg1m)"/><rect x="3" y="13.3" width="23" height="5.4" rx="2.7" fill="url(#lg2m)"/><rect x="3" y="21.1" width="18.5" height="5.4" rx="2.7" fill="url(#lg3m)"/>
 <g fill="#fff" opacity=".35"><rect x="4.5" y="6.3" width="11" height="1.4" rx=".7"/><rect x="4.5" y="14.1" width="19" height="1.4" rx=".7"/><rect x="4.5" y="21.9" width="14.5" height="1.4" rx=".7"/></g></svg><span>MOMENTUM</span></div>
+    <span class="mbar-sync" id="mbar-sync" role="img" aria-label="Sync status"></span>
     <div class="mbar-day" id="mbar-day"></div>
     <button class="pomo-pill mbar-pill" data-go="focus" hidden></button>
     <button id="m-menu" class="mbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="side">☰</button>
@@ -2189,6 +2285,8 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       <button data-go="flywheel"><span class="ic">↻</span> Flywheel</button>
       <button data-go="habits"><span class="ic">◍</span> Habits <span class="badge" id="b-hab">0</span></button>
       <button data-go="fuel"><span class="ic">◆</span> Fuel <span class="badge" id="b-fuel">0</span></button>
+      <button data-go="progress"><span class="ic">◢</span> Progress</button>
+      <button data-go="review"><span class="ic">▦</span> Weekly review <span class="badge" id="b-rev"></span></button>
       <button data-go="goals"><span class="ic">⬡</span> Goals <span class="badge" id="b-goals">0</span></button>
       <button data-go="deadlines"><span class="ic">◷</span> Calendar <span class="badge" id="b-dl">0</span></button>
       <button data-go="capture"><span class="ic">✎</span> Capture <span class="badge" id="b-cap">0</span></button>
@@ -2571,6 +2669,49 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       </div>
     </section>
 
+    <section class="panel" id="p-progress">
+      <div class="eyebrow">How it's going</div>
+      <div class="pg-head">
+        <h2 class="h2">Progress</h2>
+        <div class="pg-range" role="group" aria-label="Time range">
+          <button data-pgrange="4w">4 weeks</button><button data-pgrange="12w">12 weeks</button><button data-pgrange="6m">6 months</button>
+        </div>
+      </div>
+      <p class="sub">Your weight, calorie balance, training and focus over time, from what you already log.</p>
+      <div class="pg-weigh">
+        <label for="pg-weight">Today's weight</label>
+        <input type="number" id="pg-weight" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg">
+        <span>kg</span>
+        <button class="btn" id="pg-weight-log">Log</button>
+      </div>
+      <div id="pg-body"></div>
+    </section>
+
+    <section class="panel" id="p-review">
+      <div class="eyebrow">Look back, then turn the wheel</div>
+      <div class="pg-head">
+        <h2 class="h2">Weekly review</h2>
+        <div class="rv-nav">
+          <button class="cal-arrow" id="rv-prev" aria-label="Previous week">‹</button>
+          <span id="rv-title"></span>
+          <button class="cal-arrow" id="rv-next" aria-label="Next week">›</button>
+        </div>
+      </div>
+      <p class="sub">A Monday-to-Sunday summary of your focus, training, food and habits.</p>
+      <div id="rv-body"></div>
+      <div class="pg-grid2">
+        <div class="card pg-card">
+          <div class="card-head"><h3>Notes for this week</h3></div>
+          <textarea id="rv-note" rows="4" placeholder="What went well? What will you change next week?"></textarea>
+        </div>
+        <div class="card pg-card rv-cta">
+          <div class="card-head"><h3>Next week</h3></div>
+          <p id="rv-wheel-state"></p>
+          <button class="review-btn" id="rv-wheel">↻ Turn the wheel — pick next week's focus</button>
+        </div>
+      </div>
+    </section>
+
     <section class="panel" id="p-capture">
       <div class="eyebrow">Out of your head</div>
       <h2 class="h2">Capture</h2>
@@ -2761,6 +2902,7 @@ async function loadRaw(){
         setTimeout(()=>toast('Couldn\u2019t reach the cloud — showing the last local copy on this device.',5000),300);
       }else if(data&&data.data){
         try{localStorage.setItem(KEY,data.data);}catch(e){}
+        lastUploaded=data.data;
         return JSON.parse(data.data);
       }
       // no row yet for this account is normal for a brand-new signup — not an error
@@ -2777,7 +2919,7 @@ async function forceRefreshFromCloud(){
   try{
     const{data,error}=await sb.from('momentum_state').select('data').eq('user_id',currentUserId).maybeSingle();
     if(error||!data||!data.data){toast('No cloud data found for this account yet.');return;}
-    S=JSON.parse(data.data);
+    S=JSON.parse(data.data);lastUploaded=data.data;
     try{localStorage.setItem(KEY,data.data);}catch(e){}
     render();
     toast('Refreshed — showing the latest saved version.');
@@ -2793,6 +2935,7 @@ async function forceSaveToCloud(){
     try{({error}=await sb.from('momentum_state').upsert({user_id:currentUserId,data:json,updated_at:new Date().toISOString()},{onConflict:'user_id'}));}
     finally{savesInFlight--;}
     if(error){console.error('Supabase save error:',error);toast('Couldn\u2019t save to the cloud. Check your connection and try again.');return;}
+    lastUploaded=json;setSync('saved');
     try{localStorage.setItem(KEY,json);}catch(e){}
     toast('Saved to the cloud — your other device can now pull this with Refresh.');
   }catch(e){toast('Couldn\u2019t save to the cloud. Check your connection and try again.');}
@@ -2804,22 +2947,57 @@ let saveTimer=null;
 const sentRecently=[];let savesInFlight=0;
 function noteSent(json){sentRecently.push(json);if(sentRecently.length>20)sentRecently.shift();}
 function localEditPending(){return saveTimer!==null||savesInFlight>0;}
+/* Saves are debounced, then sent one at a time. Nothing is uploaded when the state is the same
+   as the last copy the cloud has (render() calls save() on every redraw, so this skips most
+   uploads). If a save is still on its way, the newest state follows it as soon as it lands. */
+let lastUploaded=null,lastLocalJson=null,saveQueued=false,syncRetry=null;
 function save(){
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    saveTimer=null;
-    const json=JSON.stringify(S);
-    try{localStorage.setItem(KEY,json);}catch(e){}
-    if(sb&&currentUserId){
-      noteSent(json);savesInFlight++;
-      try{
-        const{error}=await sb.from('momentum_state').upsert({user_id:currentUserId,data:json,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-        if(error){console.error('Supabase save error:',error);toast('Couldn\u2019t save to the cloud — check your connection or RLS policy.',5000);}
-      }catch(e){console.error('Supabase save exception:',e);toast('Couldn\u2019t save to the cloud — check your connection.',5000);}
-      finally{savesInFlight--;}
-    }
-  },300);
+  saveTimer=setTimeout(flushSave,300);
 }
+async function flushSave(){
+  clearTimeout(saveTimer);saveTimer=null;
+  if(!S)return;
+  const json=JSON.stringify(S);
+  if(json!==lastLocalJson){try{localStorage.setItem(KEY,json);lastLocalJson=json;}catch(e){}}
+  if(!(sb&&currentUserId)){setSync('local');return;}
+  if(savesInFlight>0){saveQueued=true;return;}
+  if(json===lastUploaded){setSync(navigator.onLine===false?'offline':'saved');return;}
+  noteSent(json);savesInFlight++;setSync('saving');
+  let ok=false;
+  try{
+    const{error}=await sb.from('momentum_state').upsert({user_id:currentUserId,data:json,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error){console.error('Supabase save error:',error);syncFailed('Couldn\u2019t save to the cloud — check your connection or RLS policy.');}
+    else{lastUploaded=json;ok=true;}
+  }catch(e){console.error('Supabase save exception:',e);syncFailed('Couldn\u2019t save to the cloud — check your connection.');}
+  finally{savesInFlight--;}
+  if(saveQueued){saveQueued=false;return flushSave();}
+  if(ok)setSync('saved');
+}
+function syncFailed(msg){
+  const off=navigator.onLine===false;
+  if(syncState!=='error'&&syncState!=='offline'&&!off)toast(msg,5000);   // once, not on every redraw
+  setSync(off?'offline':'error');
+  clearTimeout(syncRetry);syncRetry=setTimeout(()=>{if(syncState==='error'||syncState==='offline')flushSave();},20000);
+}
+/* The little status line in the sidebar (and the dot in the phone header) */
+let syncState='',lastSavedAt=0;
+function setSync(st){
+  if(st==='saved')lastSavedAt=Date.now();
+  if(st===syncState&&st!=='saved')return;
+  syncState=st;
+  const L={saved:'Saved',saving:'Saving\u2026',offline:'Offline \u00b7 will sync',error:'Not saved \u00b7 retrying',local:'On this device only'};
+  const T={saved:'Everything is saved to your account.',saving:'Sending your latest change to the cloud\u2026',
+    offline:'You\u2019re offline. Changes are kept on this device and sync when you\u2019re back online.',
+    error:'Your last change didn\u2019t reach the cloud yet. It\u2019s safe on this device and will be retried.',
+    local:'Not logged in \u2014 changes are saved on this device only.'};
+  const at=lastSavedAt?new Date(lastSavedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  const label=L[st]+(st==='saved'&&at?' \u00b7 '+at:'');
+  const el=$('#store-state');if(el){el.className='store sync-'+st;el.innerHTML='<span class="dot"></span> '+esc(label);el.title=T[st];}
+  const m=$('#mbar-sync');if(m){m.className='mbar-sync sync-'+st;m.title=label;m.setAttribute('aria-label','Sync status: '+label);}
+}
+window.addEventListener('online',()=>{if(sb&&currentUserId)flushSave();});
+window.addEventListener('offline',()=>{if(sb&&currentUserId)setSync('offline');});
 
 /* ---------------- Seed data (generic starter template — edit freely) ---------------- */
 const CATS=[
@@ -3012,6 +3190,9 @@ function render(){
   if(view==='deadlines'){renderDeadlines();applyDlView();}
   if(view==='capture')renderCapture();
   if(view==='focus')renderFocus();
+  if(view==='progress')renderProgress();
+  if(view==='review')renderReview();
+  try{renderReviewBadge();}catch(e){}
   save();
 }
 /* Keeps a "Calorie Deficit" habit in sync with Fuel — only an actual logged deficit day
@@ -6480,6 +6661,265 @@ async function bootApp(){
   subscribeRealtime();
   pwaAfterBoot();
 }
+/* ======================= Progress & weekly review =======================
+   Charts are plain inline SVG sized to their card, with a hover/tap tooltip and a table view.
+   Data comes from what's already logged: meals, workouts, the focus log, habits, and a small
+   weight log (S.weightLog = {"YYYY-MM-DD": kg}) that's filled whenever you set your weight. */
+const PG_RANGES={'4w':{n:28,label:'4 weeks'},'12w':{n:84,label:'12 weeks'},'6m':{n:182,label:'6 months'}};
+function pgAdd(dk,n){const d=new Date(dk+'T00:00:00');d.setDate(d.getDate()+n);return isoD(d);}
+function pgDays(n){const t=todayKey();return Array.from({length:n},(_,i)=>pgAdd(t,i-n+1));}
+function pgWeekStart(dk){const d=new Date(dk+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d);}   // Monday
+function pgShort(dk){return new Date(dk+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+function pgDow(dk){return new Date(dk+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'});}
+function pgK(v){const a=Math.abs(v);return a>=10000?Math.round(v/1000)+'k':a>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(v));}
+function pgNum(v,d){return v==null||!isFinite(v)?'—':(+v).toLocaleString('en-GB',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:0});}
+function pgNice(v){if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+function pgFocusLog(){return (S.focus&&S.focus.log&&typeof S.focus.log==='object')?S.focus.log:{};}
+function pgLift(w){return w&&w.steps==null&&w.act&&w.load>0&&w.sets>0&&w.reps>0;}
+function pgVolume(w){return pgLift(w)?w.load*w.sets*w.reps*(isUnilateral(w.act)?2:1):0;}
+function pgDayCounted(dk){return dayTracked(dk)&&!(S.offDays||{})[dk];}
+/* Best set per exercise by estimated one-rep max (Epley). `prev` is the best before it, so a
+   first-ever log isn't announced as a "new PB". */
+function personalBests(){
+  const best={};
+  (S.workouts||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.id||0)-(b.id||0)).forEach(w=>{
+    if(!pgLift(w))return;
+    const k=w.act.toLowerCase(),e1=w.load*(1+w.reps/30),b=best[k];
+    if(!b)best[k]={name:w.act,load:w.load,reps:w.reps,date:w.date,e1,prev:null};
+    else if(e1>b.e1+1e-9)best[k]={name:w.act,load:w.load,reps:w.reps,date:w.date,e1,prev:b.e1};
+  });
+  return Object.values(best);
+}
+function pgWeightLog(){const wl=S.weightLog&&typeof S.weightLog==='object'?S.weightLog:{};return Object.keys(wl).filter(k=>isFinite(wl[k])&&wl[k]>0).sort().map(k=>({k,v:+wl[k]}));}
+function logWeight(kg,dk){
+  kg=+kg;if(!(kg>20&&kg<400))return false;
+  S.weightLog=S.weightLog&&typeof S.weightLog==='object'?S.weightLog:{};
+  S.weightLog[dk||todayKey()]=Math.round(kg*10)/10;
+  if(!dk||dk===todayKey()){S.body=S.body||{};S.body.weight=Math.round(kg*10)/10;}
+  return true;
+}
+
+/* ---- chart pieces ---- */
+function pgW(el){return Math.max(260,Math.round((el&&el.getBoundingClientRect().width)||560));}
+function pgBarPath(x,w,y0,y1){            // rounded at the data end, square on the baseline
+  const r=Math.max(0,Math.min(4,w/2,Math.abs(y1-y0)));
+  return y1<=y0
+    ?`M${x},${y0}V${y1+r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}V${y0}Z`
+    :`M${x},${y0}V${y1-r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1-r}V${y0}Z`;
+}
+function pgTip(title,lines){return esc(`<b>${esc(title)}</b>`+lines.map(l=>`<span>${l}</span>`).join(''));}
+/* rows: [{k,label,v,tip,cls}] — v may be null (no bar). Negative values hang below the zero line. */
+function pgBars(el,rows,opt){
+  opt=opt||{};
+  const W=pgW(el),H=opt.h||170,L=40,R=6,T=10,B=22;
+  const vals=rows.map(r=>r.v).filter(v=>v!=null);
+  if(!vals.length){el.innerHTML=`<div class="pg-empty">${opt.empty||'Nothing logged in this range yet.'}</div>`;return;}
+  const hi=pgNice(Math.max(0,...vals)),lo=vals.some(v=>v<0)?-pgNice(Math.max(...vals.map(v=>-v))):0;
+  const y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B),y0=y(0);
+  const n=rows.length,cw=(W-L-R)/n,gap=Math.max(2,Math.min(cw*0.28,10)),bw=Math.max(1.5,Math.min(40,cw-gap));
+  const ticks=[hi,lo<0?0:hi/2,lo<0?lo:0].filter((v,i,a)=>a.indexOf(v)===i);
+  const every=Math.max(1,Math.ceil(n/(W<420?4:7)));
+  let g=ticks.map(v=>`<line class="pg-grid${v===0?' zero':''}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="pg-ax" x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${pgK(v)}</text>`).join('');
+  rows.forEach((r,i)=>{
+    const x=L+i*cw+(cw-bw)/2;
+    const bar=r.v==null?'':`<path class="pg-bar ${r.cls||opt.cls||''}" d="${pgBarPath(x,bw,y0,y(r.v))}"/>`;
+    const lab=(i%every===0||i===n-1&&n<=8)&&r.label?`<text class="pg-ax" x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(r.label)}</text>`:'';
+    g+=`<g class="pg-col">${bar}<rect class="pg-hit" x="${L+i*cw}" y="${T}" width="${cw}" height="${H-T-B}" data-tip="${r.tip||''}"/>${lab}</g>`;
+  });
+  el.innerHTML=`<svg class="pg-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria||'Bar chart')}">${g}</svg>`;
+}
+/* points: [{k (index on the x range), v, tip}]; goal: optional dashed reference line */
+function pgLine(el,points,opt){
+  opt=opt||{};
+  const W=pgW(el),H=opt.h||170,L=40,R=10,T=12,B=22,n=opt.n||points.length;
+  if(!points.length){el.innerHTML=`<div class="pg-empty">${opt.empty||'Nothing logged yet.'}</div>`;return;}
+  const vs=points.map(p=>p.v);if(opt.goal!=null)vs.push(opt.goal);
+  let mn=Math.min(...vs),mx=Math.max(...vs);const pad=Math.max(0.5,(mx-mn)*0.12);mn=Math.floor(mn-pad);mx=Math.ceil(mx+pad);
+  const x=i=>L+(n<=1?0.5:i/(n-1))*(W-L-R),y=v=>T+(mx-v)/(mx-mn||1)*(H-T-B);
+  const ticks=[mx,(mx+mn)/2,mn].filter((v,i,a)=>a.indexOf(v)===i);
+  let g=ticks.map(v=>`<line class="pg-grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="pg-ax" x="${L-6}" y="${y(v)+3.5}" text-anchor="end">${pgNum(v,1)}</text>`).join('');
+  (opt.xlabels||[]).forEach(([i,t])=>{g+=`<text class="pg-ax" x="${Math.min(W-R-14,Math.max(L+14,x(i)))}" y="${H-6}" text-anchor="middle">${esc(t)}</text>`;});
+  if(opt.goal!=null)g+=`<line class="pg-goal" x1="${L}" x2="${W-R}" y1="${y(opt.goal)}" y2="${y(opt.goal)}"/><text class="pg-ax pg-goal-t" x="${W-R}" y="${y(opt.goal)-5}" text-anchor="end">Goal ${pgNum(opt.goal,1)}</text>`;
+  if(points.length>1)g+=`<path class="pg-line" d="${points.map((p,i)=>(i?'L':'M')+x(p.i)+','+y(p.v)).join('')}"/>`;
+  const showDots=points.length<=45;
+  points.forEach((p,i)=>{if(showDots||i===points.length-1)g+=`<circle class="pg-dot" cx="${x(p.i)}" cy="${y(p.v)}" r="4"/>`;});
+  // hover columns, halfway between neighbouring points
+  points.forEach((p,i)=>{
+    const a=i?(x(points[i-1].i)+x(p.i))/2:L,b=i<points.length-1?(x(p.i)+x(points[i+1].i))/2:W-R;
+    g+=`<g class="pg-col"><line class="pg-cross" x1="${x(p.i)}" x2="${x(p.i)}" y1="${T}" y2="${H-B}"/><rect class="pg-hit" x="${a}" y="${T}" width="${Math.max(1,b-a)}" height="${H-T-B}" data-tip="${p.tip||''}"/></g>`;
+  });
+  el.innerHTML=`<svg class="pg-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria||'Line chart')}">${g}</svg>`;
+}
+function pgTable(head,rows){
+  return `<details class="pg-tbl"><summary>Show as table</summary><div class="pg-tbl-wrap"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+}
+/* One shared tooltip for every chart: follows the pointer, tap to show on touch screens */
+const pgTipEl=document.createElement('div');pgTipEl.className='pg-tip';pgTipEl.hidden=true;document.body.appendChild(pgTipEl);
+function pgTipAt(t,e){
+  const html=t.getAttribute('data-tip');if(!html){pgTipEl.hidden=true;return;}
+  if(pgTipEl._for!==t){pgTipEl.innerHTML=html;pgTipEl._for=t;}
+  pgTipEl.hidden=false;
+  const w=pgTipEl.offsetWidth,h=pgTipEl.offsetHeight;
+  let x=e.clientX+14,yy=e.clientY-h-12;
+  if(x+w>innerWidth-8)x=e.clientX-w-14;if(yy<8)yy=e.clientY+16;
+  pgTipEl.style.transform=`translate(${Math.max(8,x)}px,${yy}px)`;
+}
+document.addEventListener('pointermove',e=>{
+  const t=e.target.closest&&e.target.closest('.pg-hit');
+  if(t)pgTipAt(t,e);else if(!pgTipEl.hidden){pgTipEl.hidden=true;pgTipEl._for=null;}
+},{passive:true});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.pg-hit');if(t&&e.pointerType!=='mouse')pgTipAt(t,e);},{passive:true});
+document.addEventListener('scroll',()=>{if(!pgTipEl.hidden)pgTipEl.hidden=true;},{passive:true,capture:true});
+
+/* ---- Progress tab ---- */
+function renderProgress(){
+  const box=$('#pg-body');if(!box)return;
+  const rk=PG_RANGES[S.progressRange]?S.progressRange:'4w',N=PG_RANGES[rk].n,days=pgDays(N),first=days[0],last=days[N-1];
+  $$('[data-pgrange]').forEach(b=>{b.classList.toggle('on',b.dataset.pgrange===rk);b.setAttribute('aria-pressed',b.dataset.pgrange===rk);});
+  const wIn=$('#pg-weight');if(wIn){const lw=pgWeightLog();wIn.placeholder=lw.length?String(lw[lw.length-1].v):(S.body&&S.body.weight?String(S.body.weight):'kg');}
+  const weekly=N>84;
+  // headline numbers
+  const counted=days.filter(pgDayCounted);
+  const avgDef=counted.length?Math.round(counted.reduce((s,dk)=>s+dayDeficit(dk),0)/counted.length):null;
+  const wos=(S.workouts||[]).filter(w=>w.date>=first&&w.date<=last&&w.steps==null);
+  const sessions=new Set(wos.map(w=>w.date)).size;
+  const flog=pgFocusLog(),fmin=days.reduce((s,dk)=>s+((flog[dk]||{}).min||0),0);
+  const wl=pgWeightLog(),wr=wl.filter(p=>p.k>=first&&p.k<=last);
+  const wNow=wl.length?wl[wl.length-1].v:(S.body&&S.body.weight)||null;
+  const wDelta=wr.length>1?Math.round((wr[wr.length-1].v-wr[0].v)*10)/10:null;
+  const stat=(v,l,sub)=>`<div class="pg-stat"><b>${v}</b><span>${l}</span>${sub?`<i>${sub}</i>`:''}</div>`;
+  const wvals=wr.map(p=>p.v),gw=S.body&&S.body.goalWeight;
+  const goal=gw&&wr.length&&Math.abs(gw-wvals[wvals.length-1])<=Math.max(8,(Math.max(...wvals)-Math.min(...wvals))*2)?gw:null;
+  const pbs=personalBests(),newPB=pbs.filter(b=>b.prev!=null&&b.date>=first&&b.date<=last);
+  let h=`<div class="pg-stats">
+    ${stat(wNow?pgNum(wNow,1)+'<small> kg</small>':'—','Weight',wDelta!=null?`${wDelta>0?'+':''}${pgNum(wDelta,1)} kg in ${PG_RANGES[rk].label}`:'log it below to see the trend')}
+    ${stat(avgDef!=null?(avgDef>=0?'':'+')+pgNum(Math.abs(avgDef))+'<small> kcal</small>':'—',avgDef!=null&&avgDef<0?'Avg surplus / day':'Avg deficit / day',`${counted.length} tracked day${counted.length===1?'':'s'}`)}
+    ${stat(sessions,'Training days',`${newPB.length} new PB${newPB.length===1?'':'s'}`)}
+    ${stat(pgNum(fmin/60,1)+'<small> h</small>','Focused',`${days.filter(dk=>(flog[dk]||{}).n>0).length} days with focus`)}
+  </div>
+  <div class="pg-grid2">
+    <div class="card pg-card"><div class="card-head"><h3>Weight</h3><span class="pg-note">${goal!=null?'Dashed line: your goal':gw?`Goal ${pgNum(gw,1)} kg`:''}</span></div><div class="pg-chart" id="pg-c-weight"></div><div id="pg-t-weight"></div></div>
+    <div class="card pg-card"><div class="card-head"><h3>Calorie balance</h3><span class="pg-legend"><i class="lg-def"></i>Deficit <i class="lg-sur"></i>Surplus</span></div><div class="pg-chart" id="pg-c-kcal"></div><div id="pg-t-kcal"></div></div>
+    <div class="card pg-card"><div class="card-head"><h3>Training volume</h3><span class="pg-note">kg lifted per week</span></div><div class="pg-chart" id="pg-c-vol"></div><div id="pg-t-vol"></div></div>
+    <div class="card pg-card"><div class="card-head"><h3>Focus</h3><span class="pg-note">hours per week</span></div><div class="pg-chart" id="pg-c-focus"></div><div id="pg-t-focus"></div></div>
+  </div>
+  <div class="card pg-card"><div class="card-head"><h3>Personal bests</h3><span class="pg-note">best set per exercise · est. 1-rep max</span></div><div id="pg-pbs"></div></div>`;
+  box.innerHTML=h;
+  // weight
+  const idx=Object.fromEntries(days.map((d,i)=>[d,i]));
+  const xl=[0,Math.floor((N-1)/2),N-1].map(i=>[i,pgShort(days[i])]);
+  pgLine($('#pg-c-weight'),wr.map((p,i)=>({i:idx[p.k],v:p.v,tip:pgTip(fmtDate(p.k),[`${pgNum(p.v,1)} kg`,i?`${p.v-wr[i-1].v>=0?'+':''}${pgNum(p.v-wr[i-1].v,1)} kg since ${pgShort(wr[i-1].k)}`:''].filter(Boolean))})),
+    {n:N,goal,xlabels:xl,aria:'Weight over time',empty:'No weigh-ins in this range. Log today\u2019s weight above to start the line.'});
+  $('#pg-t-weight').innerHTML=wr.length?pgTable(['Date','Weight (kg)'],wr.map(p=>[fmtDate(p.k),pgNum(p.v,1)])):'';
+  // calorie balance — daily, or weekly averages over 6 months
+  const kcalRow=(label,ks,title)=>{
+    const c=ks.filter(pgDayCounted);if(!c.length)return{label,v:null,tip:pgTip(title,[ks.some(k=>(S.offDays||{})[k])?'Off day':'Not tracked'])};
+    const eat=c.reduce((s,k)=>s+dayIntake(k),0)/c.length,bud=c.reduce((s,k)=>s+maintenance()+dayBurn(k),0)/c.length,d=Math.round(bud-eat);
+    return{label,v:d,cls:d>=0?'def':'sur',tip:pgTip(title,[`${d>=0?'Deficit':'Surplus'} <b>${pgNum(Math.abs(d))} kcal</b>${weekly?' avg/day':''}`,`Eaten ${pgNum(eat)} · budget ${pgNum(bud)}`,weekly?`${c.length} tracked day${c.length===1?'':'s'}`:''].filter(Boolean))};
+  };
+  const weeks=[];for(let ws=pgWeekStart(first);ws<=last;ws=pgAdd(ws,7))weeks.push(ws);
+  const kRows=weekly?weeks.map(ws=>kcalRow(pgShort(ws),Array.from({length:7},(_,i)=>pgAdd(ws,i)).filter(k=>k>=first&&k<=last),'Week of '+pgShort(ws)))
+                    :days.map(dk=>kcalRow(pgShort(dk),[dk],`${pgDow(dk)} ${fmtDate(dk)}`));
+  pgBars($('#pg-c-kcal'),kRows,{aria:'Daily calorie deficit or surplus',empty:'Log meals in Fuel to see your calorie balance.'});
+  $('#pg-t-kcal').innerHTML=kRows.some(r=>r.v!=null)?pgTable([weekly?'Week of':'Date','Deficit (kcal)'],kRows.filter(r=>r.v!=null).map(r=>[r.label,pgNum(r.v)])):'';
+  // training volume & focus — weekly
+  const wkDays=ws=>Array.from({length:7},(_,i)=>pgAdd(ws,i));
+  const vRows=weeks.map(ws=>{const ks=wkDays(ws),ww=(S.workouts||[]).filter(w=>ks.includes(w.date)&&w.steps==null);
+    const vol=ww.reduce((s,w)=>s+pgVolume(w),0),sets=ww.reduce((s,w)=>s+(pgLift(w)?w.sets:0),0),cardio=ww.reduce((s,w)=>s+(pgLift(w)?0:(w.min||0)),0),dd=new Set(ww.map(w=>w.date)).size;
+    return{label:pgShort(ws),v:vol||null,tip:pgTip('Week of '+pgShort(ws),[`<b>${pgNum(vol)} kg</b> lifted`,`${sets} sets · ${dd} training day${dd===1?'':'s'}`,cardio?`${cardio} min cardio`:''].filter(Boolean)),raw:[vol,sets,dd]};});
+  pgBars($('#pg-c-vol'),vRows,{cls:'vol',aria:'Weekly training volume',empty:'Log lifts with weight, sets and reps to see your volume.'});
+  $('#pg-t-vol').innerHTML=vRows.some(r=>r.v)?pgTable(['Week of','Volume (kg)','Sets','Days'],vRows.map(r=>[r.label,pgNum(r.raw[0]),r.raw[1],r.raw[2]])):'';
+  const fRows=weeks.map(ws=>{const ks=wkDays(ws),m=ks.reduce((s,k)=>s+((flog[k]||{}).min||0),0),b=ks.reduce((s,k)=>s+((flog[k]||{}).n||0),0);
+    return{label:pgShort(ws),v:m?Math.round(m/6)/10:null,tip:pgTip('Week of '+pgShort(ws),[`<b>${pgNum(m/60,1)} h</b> focused`,`${b} block${b===1?'':'s'}`]),raw:[m,b]};});
+  pgBars($('#pg-c-focus'),fRows,{cls:'foc',aria:'Weekly focus hours',empty:'Finish a focus block to start this chart.'});
+  $('#pg-t-focus').innerHTML=fRows.some(r=>r.v)?pgTable(['Week of','Hours','Blocks'],fRows.map(r=>[r.label,pgNum(r.raw[0]/60,1),r.raw[1]])):'';
+  // personal bests
+  const recent=pgAdd(todayKey(),-6);
+  const list=pbs.sort((a,b)=>b.date.localeCompare(a.date)||b.e1-a.e1).slice(0,12);
+  $('#pg-pbs').innerHTML=list.length?`<div class="pg-tbl-wrap"><table class="pg-pb"><thead><tr><th>Exercise</th><th class="n">Best set</th><th class="n">Est. 1RM</th><th class="n">When</th></tr></thead><tbody>${
+    list.map(b=>`<tr><td>${esc(b.name)}${b.prev!=null&&b.date>=recent?' <span class="pg-new">New</span>':''}</td><td class="n">${pgNum(b.load,1)} kg × ${b.reps}</td><td class="n">${pgNum(b.e1,1)} kg</td><td class="n">${esc(pgShort(b.date))}</td></tr>`).join('')}</tbody></table></div>`
+    :`<div class="pg-empty">Log a lift with weight and reps in Fuel → Exercise, and your best sets will show up here.</div>`;
+}
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-pgrange]');if(r){S.progressRange=r.dataset.pgrange;render();return;}
+  if(e.target.closest('#pg-weight-log')){const el=$('#pg-weight');if(logWeight(parseFloat(el.value))){el.value='';render();toast('Weight logged for today.');}else toast('Enter your weight in kg.');}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pg-weight'){e.preventDefault();$('#pg-weight-log').click();}});
+// Setting your weight in Fuel also records today's weigh-in
+document.addEventListener('change',e=>{if(e.target.id==='pf-weight'){const v=parseFloat(e.target.value);if(logWeight(v))save();}});
+
+/* ---- Weekly review page (Monday–Sunday) ---- */
+let revOffset=0;
+function revWeek(off){const ws=pgAdd(pgWeekStart(todayKey()),7*off);return Array.from({length:7},(_,i)=>pgAdd(ws,i));}
+function weekSummary(days,limit){
+  const t=todayKey(),past=days.filter(d=>d<=t).slice(0,limit==null?7:limit);days=days.slice(0,limit==null?7:limit);
+  const flog=pgFocusLog(),fmin=past.reduce((s,k)=>s+((flog[k]||{}).min||0),0),blocks=past.reduce((s,k)=>s+((flog[k]||{}).n||0),0);
+  const ww=(S.workouts||[]).filter(w=>days.includes(w.date)&&w.steps==null);
+  const tdays=new Set(ww.map(w=>w.date)).size,vol=ww.reduce((s,w)=>s+pgVolume(w),0);
+  const counted=past.filter(pgDayCounted),def=counted.length?Math.round(counted.reduce((s,k)=>s+dayDeficit(k),0)/counted.length):null;
+  const habs=(S.habits||[]),poss=habs.length*past.length,done=habs.reduce((s,h)=>s+past.filter(k=>h.log&&h.log[k]).length,0);
+  return{past,fmin,blocks,tdays,vol,counted:counted.length,def,habPct:poss?Math.round(done/poss*100):null,done,poss};
+}
+function habStreak(h){let n=0,d=todayKey();if(!(h.log&&h.log[d]))d=pgAdd(d,-1);while(h.log&&h.log[d]){n++;d=pgAdd(d,-1);}return n;}
+function reviewedWeek(ws){const a=new Date(ws+'T00:00:00').getTime(),b=a+7*864e5;return (S.reviews||[]).some(r=>r.ts>=a&&r.ts<b);}
+function renderReview(){
+  const box=$('#rv-body');if(!box)return;
+  const days=revWeek(revOffset),ws=days[0],t=todayKey(),cur=revOffset===0;
+  const s=weekSummary(days),partial=s.past.length<7,p=weekSummary(revWeek(revOffset-1),s.past.length);   // a week in progress is compared with the same days of the week before
+  $('#rv-title').textContent=`${pgShort(days[0])} – ${pgShort(days[6])}`+(cur?(t<days[6]?' · so far':' · this week'):revOffset===-1?' · last week':'');
+  $('#rv-next').disabled=cur;
+  const delta=(a,b,unit,d)=>{if(a==null||b==null)return '';const x=Math.round((a-b)*(d?10:1))/(d?10:1);if(!x)return partial?'same as last week so far':'same as the week before';return `${x>0?'+':''}${pgNum(x,d?1:0)}${unit} vs ${partial?'same days last week':'the week before'}`;};
+  const stat=(v,l,sub)=>`<div class="pg-stat"><b>${v}</b><span>${l}</span>${sub?`<i>${sub}</i>`:''}</div>`;
+  let h=`<div class="pg-stats">
+    ${stat(pgNum(s.fmin/60,1)+'<small> h</small>','Focused',delta(s.fmin/60,p.fmin/60,' h',1)||`${s.blocks} blocks`)}
+    ${stat(s.tdays+'<small> / 7</small>','Training days',delta(s.tdays,p.tdays,'')||(s.vol?pgNum(s.vol)+' kg lifted':''))}
+    ${stat(s.def!=null?(s.def>=0?'':'+')+pgNum(Math.abs(s.def))+'<small> kcal</small>':'—',s.def!=null&&s.def<0?'Avg surplus / day':'Avg deficit / day',`${s.counted} of ${s.past.length} days tracked`)}
+    ${stat(s.habPct!=null?s.habPct+'<small>%</small>':'—','Habits done',s.habPct!=null&&p.habPct!=null?delta(s.habPct,p.habPct,' pts'):`${s.done} of ${s.poss} check-ins`)}
+  </div>`;
+  // habits grid
+  const habs=S.habits||[];
+  h+=`<div class="pg-grid2"><div class="card pg-card"><div class="card-head"><h3>Habits</h3><span class="pg-note">this week</span></div>${habs.length?`<div class="rv-hab">
+    <div class="rv-hrow rv-hhead"><span></span>${days.map(d=>`<em${d===t?' class="today"':''}>${pgDow(d).slice(0,2)}</em>`).join('')}<span></span></div>
+    ${habs.map(hb=>{const n=days.filter(d=>d<=t&&hb.log&&hb.log[d]).length;return `<div class="rv-hrow"><span class="rv-hname">${esc(hb.name)}</span>${
+      days.map(d=>`<i class="${d>t?'fut':hb.log&&hb.log[d]?'on':'off'}" title="${esc(pgDow(d)+' '+pgShort(d)+': '+(d>t?'upcoming':hb.log&&hb.log[d]?'done':'missed'))}"></i>`).join('')}<b>${n}/${days.filter(d=>d<=t).length}</b></div>`;}).join('')}
+  </div>`:'<div class="pg-empty">No habits yet — add some in Habits.</div>'}</div>`;
+  // deep focus goals
+  const starred=(S.goals||[]).filter(g=>g.star&&!g.done);
+  h+=`<div class="card pg-card"><div class="card-head"><h3>Deep focus</h3><span class="pg-note">${starred.length} of 5 slots</span></div>${starred.length?`<div class="rv-goals">${starred.map(g=>{
+      const subs=g.subs||[],dn=subs.filter(x=>x.done).length,pct=subs.length?Math.round(dn/subs.length*100):null;
+      return `<div class="rv-goal"><div class="rv-gtop"><span>${esc(g.title)}</span><b>${pct!=null?dn+'/'+subs.length:''}</b></div>${pct!=null?`<div class="rv-bar"><i style="width:${pct}%"></i></div>`:''}<small>${esc(g.cat||'')}${g.focusDays&&g.focusDays.length?' · '+esc(g.focusDays.join(' · ')):''}</small></div>`;}).join('')}</div>`
+    :'<div class="pg-empty">No Deep Focus goals picked. Turn the wheel below to choose up to five.</div>'}</div></div>`;
+  // highlights
+  const hl=[];
+  const pbs=personalBests().filter(b=>b.prev!=null&&days.includes(b.date));
+  if(pbs.length)hl.push(`🏆 New personal best${pbs.length>1?'s':''}: ${pbs.slice(0,4).map(b=>`<b>${esc(b.name)}</b> ${pgNum(b.load,1)} kg × ${b.reps}`).join(', ')}${pbs.length>4?` and ${pbs.length-4} more`:''}`);
+  const flog=pgFocusLog(),bestF=s.past.map(k=>[k,(flog[k]||{}).min||0]).sort((a,b)=>b[1]-a[1])[0];
+  if(bestF&&bestF[1])hl.push(`🎯 Best focus day: <b>${esc(pgDow(bestF[0]))}</b>, ${pgNum(bestF[1]/60,1)} h`);
+  const bestD=s.past.filter(pgDayCounted).map(k=>[k,dayDeficit(k)]).sort((a,b)=>b[1]-a[1])[0];
+  if(bestD&&bestD[1]>0)hl.push(`🔥 Biggest deficit: <b>${esc(pgDow(bestD[0]))}</b>, ${pgNum(bestD[1])} kcal`);
+  if(cur){const st=habs.map(hb=>[hb,habStreak(hb)]).sort((a,b)=>b[1]-a[1])[0];if(st&&st[1]>=3)hl.push(`🔁 Longest streak: <b>${esc(st[0].name)}</b>, ${st[1]} days`);}
+  const w=pgWeightLog().filter(x=>days.includes(x.k));if(w.length>1){const d=Math.round((w[w.length-1].v-w[0].v)*10)/10;hl.push(`⚖️ Weight ${d>0?'up':d<0?'down':'steady'}${d?` <b>${pgNum(Math.abs(d),1)} kg</b>`:''} this week`);}
+  h+=`<div class="card pg-card"><div class="card-head"><h3>Highlights</h3></div>${hl.length?`<ul class="rv-hl">${hl.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<div class="pg-empty">Nothing stood out yet — log a workout, a focus block or a meal and it\u2019ll show up here.</div>'}</div>`;
+  box.innerHTML=h;
+  const note=$('#rv-note');if(note&&document.activeElement!==note){note.value=(S.weekNotes&&S.weekNotes[ws])||'';note.dataset.week=ws;}
+  const done=reviewedWeek(ws);
+  const cta=$('#rv-wheel-state');if(cta)cta.textContent=done?'You turned the wheel this week. You can do it again any time.':'Pick next week\u2019s Deep Focus goals and park anything weighing on you.';
+}
+function renderReviewBadge(){
+  const b=$('#b-rev');if(!b)return;
+  const t=new Date(),due=(t.getDay()===0||t.getDay()===1)&&!reviewedWeek(pgWeekStart(t.getDay()===1?pgAdd(todayKey(),-1):todayKey()));
+  b.textContent=due?'1':'';b.title=due?'Your weekly review is ready':'';
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#rv-prev')){revOffset--;renderReview();return;}
+  if(e.target.closest('#rv-next')){if(revOffset<0){revOffset++;renderReview();}return;}
+  if(e.target.closest('#rv-wheel')){openReview();}
+});
+document.addEventListener('input',e=>{if(e.target.id==='rv-note'){S.weekNotes=S.weekNotes&&typeof S.weekNotes==='object'?S.weekNotes:{};
+  const k=e.target.dataset.week||pgWeekStart(todayKey()),v=e.target.value;if(v.trim())S.weekNotes[k]=v;else delete S.weekNotes[k];save();}});
+let _pgResize;window.addEventListener('resize',()=>{clearTimeout(_pgResize);_pgResize=setTimeout(()=>{if(view==='progress')renderProgress();if(view==='review')renderReview();},150);});
+
 /* ---------------- Installable app (PWA) ---------------- */
 const IS_STANDALONE=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 if(IS_STANDALONE)document.documentElement.classList.add('standalone');
@@ -6515,7 +6955,7 @@ function subscribeRealtime(){
           try{
             const incoming=JSON.parse(raw);
             if(JSON.stringify(incoming)!==JSON.stringify(S)){
-              S=incoming;
+              S=incoming;lastUploaded=raw;
               try{localStorage.setItem(KEY,payload.new.data);}catch(e){}
               render();
               toast('Updated from another device.',2500);
