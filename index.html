@@ -2412,7 +2412,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
           <div class="heat-wrap">
             <div class="heat-months" id="heat-months"></div>
             <div class="heat-body">
-              <div class="heat-days"><div>M</div><div></div><div>W</div><div></div><div>F</div><div></div><div></div></div>
+              <div class="heat-days"><div></div><div>M</div><div></div><div>W</div><div></div><div>F</div><div></div></div>
               <div class="heat-cols" id="heat-cols"></div>
             </div>
           </div>
@@ -2654,7 +2654,7 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
       </div>
       <div id="pg-week-view">
         <div class="pg-sub-head">
-          <p class="sub">Monday to Sunday: focus, training, food and habits.</p>
+          <p class="sub">Sunday to Saturday: focus, training, food and habits.</p>
           <div class="rv-nav">
             <button class="cal-arrow" id="rv-prev" aria-label="Previous week">‹</button>
             <span id="rv-title"></span>
@@ -3073,7 +3073,7 @@ function freshState(){
     cats:[...CATS.map(c=>({...c})),{name:'Roadmap',color:'#6fd3ff'}],
     goals:[...goals,...defaultRoadmapGoals(todayIso(),id)],
     // every one-shot migration is already "done" for a brand-new account
-    roadmapSeedV1:true,investRemovedV1:true,metMatchV2:true,exNameStdV1:true,
+    roadmapSeedV1:true,investRemovedV1:true,metMatchV2:true,exNameStdV1:true,weekSunV1:true,
     habits:seedHabits(),habitSeed:2,goalCheckpointsCleanupV1:true,
     meals:[],workouts:[],body:{weight:70,startWeight:70,goalWeight:65,height:170,age:25},bodyStatsV1:true,offDays:{},
     dumps:[],reviews:[],activeCat:'all',activeTerm:'all',quotes:[],reminders:[]
@@ -3460,7 +3460,7 @@ function renderHeatmap(){
   const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const weeks=18;
   const today=new Date();today.setHours(0,0,0,0);
-  const monOffset=(today.getDay()+6)%7;            // days since Monday
+  const monOffset=today.getDay();                   // days since Sunday (weeks run Sunday to Saturday)
   const curMon=new Date(today);curMon.setDate(today.getDate()-monOffset);
   const start=new Date(curMon);start.setDate(curMon.getDate()-(weeks-1)*7);
 
@@ -3837,11 +3837,11 @@ function renderDeadlineTimeline(){
   const sorted=[...items].sort((a,b)=>a.sortDate.localeCompare(b.sortDate));
   const todayPct=pctOf(todayMs);
 
-  // Week ticks (small dash, every Monday) + month ticks (big dash + label) along the axis —
+  // Week ticks (small dash, every Sunday) + month ticks (big dash + label) along the axis —
   // same idea as a normal calendar/planner ruler, so you can read the scale at a glance.
   let rulerHtml='';
   let wk=new Date(min);wk.setHours(0,0,0,0);
-  wk.setDate(wk.getDate()-((wk.getDay()+6)%7)); // snap back to the preceding Monday
+  wk.setDate(wk.getDate()-wk.getDay()); // snap back to the preceding Sunday
   for(;wk.getTime()<=max;wk.setDate(wk.getDate()+7)){
     if(wk.getTime()<min)continue;
     rulerHtml+=`<div class="dl-tl-tick week" style="left:${pctOf(wk.getTime())}%"></div>`;
@@ -6642,6 +6642,18 @@ async function bootApp(){
     S.exNameStdV1=true;
     try{save();}catch(_){}
   }
+  if(!S.weekSunV1){
+    // Weeks now run Sunday to Saturday. Notes saved under a Monday start move to the Sunday before
+    // (the new week shares six of its seven days); if that week already has a note, they're joined.
+    const wn=S.weekNotes&&typeof S.weekNotes==='object'?S.weekNotes:null;
+    if(wn)Object.keys(wn).forEach(k=>{
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||new Date(k+'T00:00:00').getDay()!==1)return;
+      const sun=pgAdd(k,-1),v=wn[k];delete wn[k];
+      wn[sun]=wn[sun]&&wn[sun]!==v?wn[sun]+'\n\n'+v:v;
+    });
+    S.weekSunV1=true;
+    try{save();}catch(_){}
+  }
   if(!S.activeCat)S.activeCat='all';
   render();
   if(!window.Sortable)window.addEventListener('load',()=>render());
@@ -6655,7 +6667,7 @@ async function bootApp(){
 const PG_RANGES={'4w':{n:28,label:'4 weeks'},'12w':{n:84,label:'12 weeks'},'6m':{n:182,label:'6 months'}};
 function pgAdd(dk,n){const d=new Date(dk+'T00:00:00');d.setDate(d.getDate()+n);return isoD(d);}
 function pgDays(n){const t=todayKey();return Array.from({length:n},(_,i)=>pgAdd(t,i-n+1));}
-function pgWeekStart(dk){const d=new Date(dk+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d);}   // Monday
+function pgWeekStart(dk){const d=new Date(dk+'T00:00:00');d.setDate(d.getDate()-d.getDay());return isoD(d);}   // weeks run Sunday to Saturday
 function pgShort(dk){return new Date(dk+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
 function pgDow(dk){return new Date(dk+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'});}
 function pgK(v){const a=Math.abs(v);return a>=10000?Math.round(v/1000)+'k':a>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(v));}
@@ -6837,7 +6849,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pg-we
 // Setting your weight in Fuel also records today's weigh-in
 document.addEventListener('change',e=>{if(e.target.id==='pf-weight'){const v=parseFloat(e.target.value);if(logWeight(v))save();}});
 
-/* ---- Weekly review page (Monday–Sunday) ---- */
+/* ---- Weekly review (Sunday–Saturday) ---- */
 let revOffset=0;
 function revWeek(off){const ws=pgAdd(pgWeekStart(todayKey()),7*off);return Array.from({length:7},(_,i)=>pgAdd(ws,i));}
 function weekSummary(days,limit){
@@ -6896,7 +6908,8 @@ function renderReview(){
 }
 function renderReviewBadge(){
   const b=$('#b-rev');if(!b)return;
-  const t=new Date(),due=(t.getDay()===0||t.getDay()===1)&&!reviewedWeek(pgWeekStart(t.getDay()===1?pgAdd(todayKey(),-1):todayKey()));
+  const t=new Date(),wd=t.getDay(),sat=wd===6?todayKey():pgAdd(todayKey(),-1);
+  const due=(wd===6||wd===0)&&!(S.reviews||[]).some(r=>r.ts>=new Date(sat+'T00:00:00').getTime());   // planned since Saturday?
   b.textContent=due?'1':'';b.title=due?'Your weekly review is ready':'';
 }
 document.addEventListener('click',e=>{
