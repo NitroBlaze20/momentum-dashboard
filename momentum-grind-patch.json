@@ -12,8 +12,8 @@
       "Dumbbell Walking Lunges",
       "Seated Figure 4 Ankle Inversion with Resistance",
       "Seated Ankle Eversion with Resistance",
-      "Single Leg Hang off Step",
-      "Single Leg Isometric Heel Raise at Wall"
+      "Single-Leg Hang off Step",
+      "Single-Leg Isometric Heel Raise at Wall"
     ],
     "groups": {
       "Inverted Rows": [
@@ -59,13 +59,13 @@
       "Seated Ankle Eversion with Resistance": [
         "Warmup"
       ],
-      "Single Leg Hang off Step": [
+      "Single-Leg Hang off Step": [
         "Warmup"
       ],
-      "Single Leg Isometric Heel Raise at Wall": [
+      "Single-Leg Isometric Heel Raise at Wall": [
         "Warmup"
       ],
-      "One Arm Dumbbell Rows": [
+      "One-Arm Dumbbell Rows": [
         "Outdoor gym",
         "Indoor gym"
       ],
@@ -73,7 +73,7 @@
         "Outdoor gym",
         "Indoor gym"
       ],
-      "One-arm Dumbbell Hammer Curl": [
+      "One-Arm Dumbbell Hammer Curl": [
         "Outdoor gym",
         "Indoor gym"
       ],
@@ -173,8 +173,8 @@
       "Dumbbell Pullover": 3.3,
       "Seated Figure 4 Ankle Inversion with Resistance": 2.5,
       "Seated Ankle Eversion with Resistance": 2.5,
-      "Single Leg Hang off Step": 2.5,
-      "Single Leg Isometric Heel Raise at Wall": 2.5,
+      "Single-Leg Hang off Step": 2.5,
+      "Single-Leg Isometric Heel Raise at Wall": 2.5,
       "Dumbbell Walking Lunges": 6.0
     },
     "splits": {
@@ -183,9 +183,9 @@
           "focus": "Back, Biceps + Core",
           "ex": [
             "Lat Pulldown Machine",
-            "One Arm Dumbbell Rows",
+            "One-Arm Dumbbell Rows",
             "Dumbbell Bicep Curl",
-            "One-arm Dumbbell Hammer Curl",
+            "One-Arm Dumbbell Hammer Curl",
             "Pushup",
             "Situp"
           ]
@@ -234,7 +234,7 @@
             "Seated Cable Row",
             "Rowing Machine",
             "EZ-Bar Bicep Curl",
-            "One-arm Dumbbell Hammer Curl",
+            "One-Arm Dumbbell Hammer Curl",
             "Pushup",
             "Situp"
           ]
@@ -271,9 +271,9 @@
           "focus": "Back, Biceps + Core",
           "ex": [
             "Inverted Rows",
-            "One Arm Dumbbell Rows",
+            "One-Arm Dumbbell Rows",
             "Dumbbell Bicep Curl",
-            "One-arm Dumbbell Hammer Curl",
+            "One-Arm Dumbbell Hammer Curl",
             "Situp"
           ]
         },
