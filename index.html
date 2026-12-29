@@ -2247,6 +2247,32 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
   .g-subs .has-lbl .sub-main{order:3;flex:1 0 100%}
   .g-subs .sub:has(.has-lbl){padding:7px 0}
 }
+/* ---- Sprint cards: one typeface and three sizes (title 17, steps 15, details 13) ---- */
+.sprint-card .spc-title{font-size:17px;font-weight:600}
+.sprint-card :is(.spc-meta,.spc-state,.spc-when,.spc-count){font-family:var(--body);font-size:13px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.sprint-card .spc-state{text-transform:none;font-weight:500}
+.sprint-card :is(.dl-note-head,.dl-note-ct){font-family:var(--body)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+.g-subs :is(.sub-txt,.has-lbl .sub-main,.sub-edit-input){font-size:15px}
+.g-subs .sub-add input{font-size:14px}
+.g-subs .sub-lbl{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--mist);width:56px}
+.g-subs .sub-date{font-family:var(--body);font-size:13px;font-variant-numeric:tabular-nums}
+.g-subs{gap:8px}
+/* ---- Linked habits ---- */
+.hab-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+.hab-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-size:13px;line-height:1.5;color:var(--mist);background:none;border:1px solid var(--line-strong);border-radius:20px;padding:1px 10px 1px 6px;cursor:pointer}
+.hab-chip:hover{border-color:var(--pencil);color:var(--text)}
+.hab-chip i{width:14px;height:14px;border:1.5px solid var(--line-strong);border-radius:50%;font-style:normal;font-size:9px;line-height:11px;text-align:center;flex:none}
+.hab-chip.on{color:var(--text)}
+.hab-chip.on i{background:var(--pencil);border-color:var(--pencil);color:var(--ink)}
+.hab-chip small{font-size:12px;color:var(--mist-dim);font-variant-numeric:tabular-nums}
+.hab-chip.quiet{border-color:var(--line);color:var(--mist-dim);padding:1px 10px;cursor:default}
+.g-subs .sub-hab{background:none;border:none;color:var(--mist-dim);cursor:pointer;font-size:12px;opacity:.4;flex:none;padding:0 2px;transition:.15s}
+.g-subs .sub:hover .sub-hab{opacity:1}
+.g-subs .sub-hab:hover{color:var(--pencil)}
+.hab-link-btn{align-self:flex-start;background:none;border:none;color:var(--mist);font-family:var(--body);font-size:13px;padding:4px 0;cursor:pointer}
+.hab-link-btn:hover{color:var(--pencil)}
+.dl-sprint .sub:has(.has-lbl){max-width:none}
+@media(max-width:640px){.g-subs .hab-chips{order:4;flex:1 0 100%}}
 .nav button[hidden],.tabbar button[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
@@ -2740,6 +2766,16 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
     <p class="lead">Untick pages you don't use. They're only hidden from the menu: nothing is deleted, and you can bring them back here any time.</p>
     <div class="pages-list" id="pages-list"></div>
     <div class="modal-foot"><button class="btn" id="pages-done">Done</button></div>
+  </div>
+</div>
+
+<!-- Link habits modal -->
+<div class="overlay" id="hablink-overlay" role="dialog" aria-modal="true" aria-labelledby="hablink-h">
+  <div class="modal pages-modal">
+    <h3 id="hablink-h">Link habits</h3>
+    <p class="lead">Pick the daily habits that move <b id="hablink-for"></b> forward. You can tick them off from here or from Habits: it's the same tick.</p>
+    <div class="pages-list" id="hablink-list"></div>
+    <div class="modal-foot"><button class="btn" id="hablink-done">Done</button></div>
   </div>
 </div>
 
@@ -3601,11 +3637,11 @@ function renderGoals(){
 /* Checklist text: a short label at the start ("Learn: …") and dates in brackets at the end
    ("… (1 Jan – 14 Feb)") are drawn as tags, so the step itself stays easy to read. */
 const SUB_DATE=/\s*\(([^()]*\d[^()]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^()]*)\)\s*$/i;
-function subTextHTML(s){
+function subTextHTML(s,chips){
   let t=String(s.text||''),lbl='',date='';
   const d=t.match(SUB_DATE);if(d&&d.index>0){date=d[1].trim();t=t.slice(0,d.index);}
   const l=t.match(/^([A-Za-z]{2,10}):\s+(?=\S)/);if(l){lbl=l[1];t=t.slice(l[0].length);}
-  return `<span class="sub-txt ${s.done?'done':''}${lbl?' has-lbl':''}">${lbl?`<b class="sub-lbl">${esc(lbl)}</b>`:''}<span class="sub-main">${esc(t)}</span>${date?`<span class="sub-date">${esc(date)}</span>`:''}</span>`;
+  return `<span class="sub-txt ${s.done?'done':''}${lbl?' has-lbl':''}">${lbl?`<b class="sub-lbl">${esc(lbl)}</b>`:''}<span class="sub-main">${esc(t)}</span>${chips||''}${date?`<span class="sub-date">${esc(date)}</span>`:''}</span>`;
 }
 function buildSubsPanel(g){
   const subs=g.subs||[];
@@ -3614,11 +3650,57 @@ function buildSubsPanel(g){
       ${subs.map(s=>{
         const editing=editingSubs.has(String(s.id));
         if(editing)return `<div class="sub sub-editing" data-subid="${s.id}"><span class="sub-drag" title="Drag to reorder">⠿</span><div class="sub-chk ${s.done?'done':''}" data-act="subtoggle"></div><input type="text" class="sub-edit-input" value="${esc(s.text)}" data-subedit="${s.id}"><button class="sub-save" data-act="subsave" title="Save">✓</button><button class="sub-del" data-act="subdel" title="Remove">✕</button></div>`;
-        return `<div class="sub" data-subid="${s.id}"><span class="sub-drag" title="Drag to reorder">⠿</span><div class="sub-chk ${s.done?'done':''}" data-act="subtoggle"></div>${subTextHTML(s)}<button class="sub-edit" data-act="subedit" title="Edit">✎</button><button class="sub-del" data-act="subdel" title="Remove">✕</button></div>`;
+        return `<div class="sub" data-subid="${s.id}"><span class="sub-drag" title="Drag to reorder">⠿</span><div class="sub-chk ${s.done?'done':''}" data-act="subtoggle"></div>${subTextHTML(s,habitChips(s.habits,sprintOff(g)||s.done))}<button class="sub-hab" data-hablink="${g.id}" data-hablinksub="${s.id}" title="Link habits" aria-label="Link habits">◍</button><button class="sub-edit" data-act="subedit" title="Edit">✎</button><button class="sub-del" data-act="subdel" title="Remove">✕</button></div>`;
       }).join('')}
       <div class="sub-add"><input data-subadd="${g.id}" placeholder="Add a checklist item…"><button data-act="subaddbtn" title="Add">+</button></div>
+      ${g.cat==='Roadmap'?'':`<button class="hab-link-btn" data-hablink="${g.id}">◍ ${goalHabitIds(g).length?'Change linked habits':'Link a habit'}</button>`}
     </div>`:'';
 }
+/* ---- Habits linked to goals and checklist items ----
+   A goal keeps habit ids in g.linkedHabits, a checklist item in s.habits. The chip shows days
+   done this week (Sunday to Saturday); tapping it ticks today, on the habit itself. */
+function goalHabitIds(g){return g.linkedHabits||(g.linkedHabit?[g.linkedHabit]:[]);}
+function sprintOff(g){return !!g.done||(g.cat==='Roadmap'&&!!g.opensOn&&g.opensOn>todayKey());}
+function habitChips(ids,quiet){
+  const hs=(ids||[]).map(id=>S.habits.find(h=>String(h.id)===String(id))).filter(Boolean);
+  if(!hs.length)return '';
+  const t=todayKey(),ws=pgWeekStart(t),wk=Array.from({length:7},(_,i)=>pgAdd(ws,i));
+  return `<span class="hab-chips">${hs.map(h=>{
+    if(quiet)return `<span class="hab-chip quiet">${esc(h.name)}</span>`;
+    const on=!!h.log[t],n=wk.filter(k=>h.log[k]).length;
+    return `<button type="button" class="hab-chip${on?' on':''}" data-habtick="${esc(h.id)}" aria-pressed="${on}" title="${h.auto==='deficit'?'Ticked automatically from Fuel':on?'Done today. Tap to undo':'Tap to tick off today'}"><i>${on?'✓':''}</i>${esc(h.name)}<small>${n}/7</small></button>`;}).join('')}</span>`;
+}
+let habLinkFor=null;
+function habLinkTarget(){
+  const g=habLinkFor&&findGoal(habLinkFor.gid);if(!g)return null;
+  const s=habLinkFor.sid?(g.subs||[]).find(x=>String(x.id)===habLinkFor.sid):null;
+  return habLinkFor.sid&&!s?null:{g,s};
+}
+function openHabLink(gid,sid){
+  habLinkFor={gid,sid:sid||''};const x=habLinkTarget();if(!x)return;
+  const cur=(x.s?x.s.habits||[]:goalHabitIds(x.g)).map(String);
+  $('#hablink-for').textContent=x.s?x.s.text.replace(SUB_DATE,'').replace(/^[A-Za-z]{2,10}:\s+/,''):x.g.title;
+  $('#hablink-list').innerHTML=S.habits.length?S.habits.map(h=>`<label class="pages-row"><input type="checkbox" data-hablinkid="${esc(h.id)}"${cur.includes(String(h.id))?' checked':''}><span><b>${esc(h.name)}</b></span></label>`).join(''):'<div class="empty">No habits yet. Add one on the Habits page first.</div>';
+  $('#hablink-overlay').classList.add('on');
+}
+function closeHabLink(){$('#hablink-overlay').classList.remove('on');habLinkFor=null;}
+document.addEventListener('change',e=>{
+  if(!e.target.matches||!e.target.matches('[data-hablinkid]'))return;
+  const x=habLinkTarget();if(!x)return;
+  const on=[...document.querySelectorAll('#hablink-list [data-hablinkid]')].filter(c=>c.checked).map(c=>c.dataset.hablinkid);
+  const ids=S.habits.filter(h=>on.includes(String(h.id))).map(h=>h.id);
+  if(x.s)x.s.habits=ids;else{x.g.linkedHabits=ids;x.g.linkedHabit=null;}
+  render();
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='hablink-overlay'||e.target.closest('#hablink-done')){closeHabLink();return;}
+  const l=e.target.closest('[data-hablink]');if(l){openHabLink(l.dataset.hablink,l.dataset.hablinksub);return;}
+  const b=e.target.closest('[data-habtick]');if(!b)return;
+  const h=S.habits.find(x=>String(x.id)===b.dataset.habtick);if(!h)return;
+  if(h.auto==='deficit'){toast('This habit is auto-tracked from your Fuel deficit — log meals to change it.');return;}
+  const k=todayKey();if(h.log[k])delete h.log[k];else h.log[k]=1;render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#hablink-overlay').classList.contains('on'))closeHabLink();});
 function goalRow(g){
   let sub='';
   if(g.deadline){const{cls,txt}=windowStatus(g);
@@ -3641,7 +3723,7 @@ function goalRow(g){
       <div class="body">${editingGoals.has(String(g.id))
         ?`<div class="g-title-edit"><input type="text" class="g-title-input" value="${esc(g.title)}" data-goaledit="${g.id}"><button class="g-title-save" data-act="goaltitlesave" title="Save">✓</button></div>`
         :`<div class="g-title">${esc(g.title)} <button class="g-title-edit-btn" data-editgoal="${g.id}" title="Edit name, dates &amp; details" aria-label="Edit goal">✎</button></div>`}
-        <div class="g-sub">${sub}${g.deadline?'<span>'+fmtDate(g.deadline)+'</span>':''}${countBadge}</div>
+        <div class="g-sub">${sub}${g.deadline?'<span>'+fmtDate(g.deadline)+'</span>':''}${countBadge}${habitChips(goalHabitIds(g),g.done)}</div>
       </div>
       <button class="term-pill ${g.term||'unset'}" data-act="cycleterm" title="Click to change">${g.term==='short'?'Short Term':g.term==='long'?'Long Term':g.term==='fixed'?'Fixed':'+ Term'}</button>
       <button class="star ${g.star?'on':''}" data-act="star" title="Focus on this">

@@ -45,6 +45,8 @@ Seven pages. **Customise sidebar** hides any you don't use (except Today) withou
 ### ⬡ Goals
 - **List** or **Board** view, with categories, checklists and drag-and-drop
 - **Star** what you're working on now, and it appears on Today
+- **Link habits** to a goal or checklist item, then tick them off right there and see how many days you did this week
+- Write checklist items like `Learn: Topic (1 Jan – 14 Feb)` to show the label and dates as tags
 - Tag goals as short term, long term or fixed, and give them a start date and deadline
 - Select several goals on the board to complete, star, move or delete them together
 - **Roadmap sprints**: dated blocks of work with a checklist and daily time budget. They renumber themselves when one is deleted
