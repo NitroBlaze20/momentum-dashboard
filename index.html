@@ -2254,10 +2254,13 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 .sprint-card :is(.dl-note-head,.dl-note-ct){font-family:var(--body)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
 .g-subs :is(.sub-txt,.has-lbl .sub-main,.sub-edit-input){font-size:15px}
 .g-subs .sub-add input{font-size:14px}
-.g-subs .sub-lbl{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--mist);width:56px}
+.g-subs .sub-lbl{font-family:var(--body);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mist);width:62px}
 .g-subs .sub-date{font-family:var(--body);font-size:13px;font-variant-numeric:tabular-nums}
 .g-subs{gap:8px}
 /* ---- Linked habits ---- */
+.hab-for{font-size:13px;line-height:1.45;font-weight:400;letter-spacing:0;color:var(--mist);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hab-for span{color:var(--mist-dim)}
+.hab-mini .m-name{min-width:0}
 .hab-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
 .hab-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-size:13px;line-height:1.5;color:var(--mist);background:none;border:1px solid var(--line-strong);border-radius:20px;padding:1px 10px 1px 6px;cursor:pointer}
 .hab-chip:hover{border-color:var(--pencil);color:var(--text)}
@@ -3417,8 +3420,8 @@ function renderToday(){
   if(!S.habits.length){th.innerHTML=`<div class="empty">No habits yet. Add a couple in <b>Habits</b>.</div>`;}
   else{const tk=dKey(new Date());
     th.innerHTML=S.habits.map(h=>{const done=!!h.log[tk];const st=habitStreak(h);
-      if(h.type==='counter'){return `<div class="hab-mini" data-hid="${h.id}"><div class="m-name">${esc(h.name)}</div><div class="m-counter"><button data-act="cdec">−</button><span>${h.log[tk]||0}</span><button data-act="cinc">+</button></div></div>`;}
-      return `<div class="hab-mini" data-hid="${h.id}"><div class="m-check ${done?'done':''}" data-act="habtoday"></div><div class="m-name ${done?'done':''}">${esc(h.name)}</div>${st>0?`<div class="m-streak">${st}d</div>`:''}</div>`;}).join('');}
+      if(h.type==='counter'){return `<div class="hab-mini" data-hid="${h.id}"><div class="m-name">${esc(h.name)}${habitFocusHTML(h)}</div><div class="m-counter"><button data-act="cdec">−</button><span>${h.log[tk]||0}</span><button data-act="cinc">+</button></div></div>`;}
+      return `<div class="hab-mini" data-hid="${h.id}"><div class="m-check ${done?'done':''}" data-act="habtoday"></div><div class="m-name ${done?'done':''}">${esc(h.name)}${habitFocusHTML(h)}</div>${st>0?`<div class="m-streak">${st}d</div>`:''}</div>`;}).join('');}
 }
 
 /* ---------------- FLYWHEEL (Deep Focus goal picker + the 5-stage wheel graphic) ---------------- */
@@ -3567,7 +3570,7 @@ function renderHabits(){
     return `<div class="hab-row" data-hid="${h.id}">
       <span class="drag-handle" title="Drag to reorder">⠿</span>
       ${control}
-      <div class="hab-info"><div class="hab-name">${esc(h.name)}${isAuto?' <span class="hab-auto-tag">auto · from Fuel</span>':''}</div>
+      <div class="hab-info"><div class="hab-name">${esc(h.name)}${isAuto?' <span class="hab-auto-tag">auto · from Fuel</span>':''}</div>${habitFocusHTML(h)}
         <div class="hab-streak ${st>1?'live':''}">${st>0?`<span class="spark"></span>${st}-day streak`:'No streak yet — today starts it'}</div>
       </div>
       <div class="hab-week">${dots}</div>
@@ -3670,6 +3673,40 @@ function habitChips(ids,quiet){
     const on=!!h.log[t],n=wk.filter(k=>h.log[k]).length;
     return `<button type="button" class="hab-chip${on?' on':''}" data-habtick="${esc(h.id)}" aria-pressed="${on}" title="${h.auto==='deficit'?'Ticked automatically from Fuel':on?'Done today. Tap to undo':'Tap to tick off today'}"><i>${on?'✓':''}</i>${esc(h.name)}<small>${n}/7</small></button>`;}).join('')}</span>`;
 }
+/* What a habit is for right now. Linked checklist items win: the one whose dates include today,
+   otherwise the next one coming up. With no linked items it shows the linked goal. */
+const MON3=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function subDates(s,g){
+  const from=g.opensOn||'',to=g.deadline||'',m=String(s.text||'').match(SUB_DATE);
+  if(!m)return [from,to];
+  const pts=[...m[1].matchAll(/(\d{1,2})(?:\s*([A-Za-z]{3})[a-z]*)?/g)].map(x=>({d:+x[1],m:x[2]?MON3.indexOf(x[2].toLowerCase()):-1})).slice(0,2);
+  if(!pts.length||pts[pts.length-1].m<0)return [from,to];
+  if(pts[0].m<0)pts[0].m=pts[pts.length-1].m;                      // "15 – 28 Feb"
+  const iso=(y,q)=>`${y}-${String(q.m+1).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`;
+  const y0=+(from||to||todayKey()).slice(0,4);
+  let a=iso(y0,pts[0]);if(from&&a<from)a=iso(y0+1,pts[0]);         // a sprint can run into the new year
+  let b=iso(+a.slice(0,4),pts[pts.length-1]);if(b<a)b=iso(+a.slice(0,4)+1,pts[pts.length-1]);
+  return pts.length>1?[a,b]:/^\s*(by|until|before)\b/i.test(m[1])?[from,b]:[a,a];
+}
+function habitFocus(h,today){
+  const t=today||todayKey(),id=String(h.id),its=[];
+  S.goals.forEach(g=>{if(g.done)return;(g.subs||[]).forEach(s=>{
+    if(s.done||!(s.habits||[]).some(x=>String(x)===id))return;
+    const [a,b]=subDates(s,g);its.push({a,b,text:s.text.replace(SUB_DATE,'').replace(/^[A-Za-z]{2,10}:\s+/,'').split(',')[0].trim()});});});
+  const now=its.filter(x=>x.a<=t&&(!x.b||t<=x.b)).sort((x,y)=>x.a<y.a?1:-1)[0];
+  if(now)return {text:now.text,title:now.b?'Until '+fmtDate(now.b):''};
+  const nx=its.filter(x=>x.a>t).sort((x,y)=>x.a<y.a?-1:1)[0];
+  if(nx)return {text:'Next: '+nx.text,title:'Starts '+fmtDate(nx.a),when:pgShort(nx.a)};
+  const gs=S.goals.filter(g=>!g.done&&goalHabitIds(g).some(x=>String(x)===id));
+  return gs.length?{text:gs[0].title+(gs.length>1?` +${gs.length-1}`:''),title:gs.map(g=>g.title).join('\n')}:null;
+}
+function habitFocusHTML(h){
+  const f=habitFocus(h);if(!f)return '';
+  return `<div class="hab-for" title="${esc(f.title)}">${esc(f.text)}${f.when?` <span>· ${esc(f.when)}</span>`:''}</div>`;
+}
+/* Left open overnight: redraw when the date changes, so habits and dates are never yesterday's. */
+let shownDay=null;
+setInterval(()=>{if(typeof S==='undefined'||!S)return;const t=todayKey();if(shownDay&&shownDay!==t)render();shownDay=t;},30000);
 let habLinkFor=null;
 function habLinkTarget(){
   const g=habLinkFor&&findGoal(habLinkFor.gid);if(!g)return null;
