@@ -2260,6 +2260,8 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 /* ---- Linked habits ---- */
 .hab-for{font-size:13px;line-height:1.45;font-weight:400;letter-spacing:0;color:var(--mist);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hab-for span{color:var(--mist-dim)}
+.hab-sub{margin-top:2px;text-wrap:balance;font-family:var(--body);font-size:13px;line-height:1.45;color:var(--mist-dim)}
+.hab-name .hs-streak{margin-left:10px;font-family:var(--body);font-size:13px;font-weight:400;color:var(--pencil);white-space:nowrap}
 .hab-mini .m-name{min-width:0}
 .hab-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
 .hab-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-size:13px;line-height:1.5;color:var(--mist);background:none;border:1px solid var(--line-strong);border-radius:20px;padding:1px 10px 1px 6px;cursor:pointer}
@@ -3570,8 +3572,7 @@ function renderHabits(){
     return `<div class="hab-row" data-hid="${h.id}">
       <span class="drag-handle" title="Drag to reorder">⠿</span>
       ${control}
-      <div class="hab-info"><div class="hab-name">${esc(h.name)}${isAuto?' <span class="hab-auto-tag">auto · from Fuel</span>':''}</div>${habitFocusHTML(h)}
-        <div class="hab-streak ${st>1?'live':''}">${st>0?`<span class="spark"></span>${st}-day streak`:'No streak yet — today starts it'}</div>
+      <div class="hab-info"><div class="hab-name">${esc(h.name)}${isAuto?' <span class="hab-auto-tag">auto · from Fuel</span>':''}${st>0?`<span class="hs-streak">${st}-day streak</span>`:''}</div>${habitSubHTML(h)}
       </div>
       <div class="hab-week">${dots}</div>
       ${isAuto?'':'<button class="hab-del" data-act="habdel" title="Remove habit">✕</button>'}
@@ -3698,10 +3699,16 @@ function habitFocus(h,today){
   const nx=its.filter(x=>x.a>t).sort((x,y)=>x.a<y.a?-1:1)[0];
   if(nx)return {text:'Next: '+nx.text,title:'Starts '+fmtDate(nx.a),when:pgShort(nx.a)};
   const gs=S.goals.filter(g=>!g.done&&goalHabitIds(g).some(x=>String(x)===id));
-  return gs.length?{text:gs[0].title+(gs.length>1?` +${gs.length-1}`:''),title:gs.map(g=>g.title).join('\n')}:null;
+  return gs.length?{goal:true,text:gs.map(g=>g.title).join('\u00a0· '),title:''}:null;
 }
-function habitFocusHTML(h){
+/* Habits page: one quiet line under the name saying what it's for. */
+function habitSubHTML(h){
   const f=habitFocus(h);if(!f)return '';
+  return `<div class="hab-sub" title="${esc(f.title)}">${esc(f.text)}${f.when?` · ${esc(f.when)}`:''}</div>`;
+}
+/* Today: only the sprint task, since that is the part that changes. */
+function habitFocusHTML(h){
+  const f=habitFocus(h);if(!f||f.goal)return '';
   return `<div class="hab-for" title="${esc(f.title)}">${esc(f.text)}${f.when?` <span>· ${esc(f.when)}</span>`:''}</div>`;
 }
 /* Left open overnight: redraw when the date changes, so habits and dates are never yesterday's. */
