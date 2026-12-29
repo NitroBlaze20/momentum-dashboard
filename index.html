@@ -2230,6 +2230,23 @@ body.kb-marqueeing{user-select:none;-webkit-user-select:none;cursor:crosshair}
 .pages-row.fixed{cursor:default;opacity:.6}
 .pg-sub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 16px}
 .pg-sub-head .sub{margin:0}
+/* ---- Checklist labels & dates ---- */
+.g-subs .sub-txt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0}
+.g-subs .sub-txt.done{text-decoration:none}
+.g-subs .sub-txt.done .sub-main{text-decoration:line-through}
+.g-subs .sub-main{min-width:0;overflow-wrap:anywhere}
+.g-subs .has-lbl .sub-main{color:var(--text);font-size:14.5px}
+.g-subs .has-lbl.done .sub-main{color:var(--mist-dim)}
+.g-subs .sub-lbl{flex:none;width:64px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mist-dim)}
+.g-subs .sub-date{flex:none;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--pencil);border:1px solid rgba(111,211,255,.32);background:rgba(111,211,255,.07);border-radius:3px;padding:1px 8px;white-space:nowrap}
+.g-subs .done .sub-date{color:var(--mist-dim);border-color:var(--line);background:none}
+.g-subs .has-lbl .sub-date{margin-left:auto}
+.g-subs .sub:has(.has-lbl){padding:3px 0}
+@media(max-width:640px){
+  .g-subs .has-lbl .sub-lbl{width:auto}
+  .g-subs .has-lbl .sub-main{order:3;flex:1 0 100%}
+  .g-subs .sub:has(.has-lbl){padding:7px 0}
+}
 .nav button[hidden],.tabbar button[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
@@ -3581,6 +3598,15 @@ function renderGoals(){
   initGoalSort();
   initSubSort();
 }
+/* Checklist text: a short label at the start ("Learn: …") and dates in brackets at the end
+   ("… (1 Jan – 14 Feb)") are drawn as tags, so the step itself stays easy to read. */
+const SUB_DATE=/\s*\(([^()]*\d[^()]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^()]*)\)\s*$/i;
+function subTextHTML(s){
+  let t=String(s.text||''),lbl='',date='';
+  const d=t.match(SUB_DATE);if(d&&d.index>0){date=d[1].trim();t=t.slice(0,d.index);}
+  const l=t.match(/^([A-Za-z]{2,10}):\s+(?=\S)/);if(l){lbl=l[1];t=t.slice(l[0].length);}
+  return `<span class="sub-txt ${s.done?'done':''}${lbl?' has-lbl':''}">${lbl?`<b class="sub-lbl">${esc(lbl)}</b>`:''}<span class="sub-main">${esc(t)}</span>${date?`<span class="sub-date">${esc(date)}</span>`:''}</span>`;
+}
 function buildSubsPanel(g){
   const subs=g.subs||[];
   const open=openGoals.has(String(g.id));
@@ -3588,7 +3614,7 @@ function buildSubsPanel(g){
       ${subs.map(s=>{
         const editing=editingSubs.has(String(s.id));
         if(editing)return `<div class="sub sub-editing" data-subid="${s.id}"><span class="sub-drag" title="Drag to reorder">⠿</span><div class="sub-chk ${s.done?'done':''}" data-act="subtoggle"></div><input type="text" class="sub-edit-input" value="${esc(s.text)}" data-subedit="${s.id}"><button class="sub-save" data-act="subsave" title="Save">✓</button><button class="sub-del" data-act="subdel" title="Remove">✕</button></div>`;
-        return `<div class="sub" data-subid="${s.id}"><span class="sub-drag" title="Drag to reorder">⠿</span><div class="sub-chk ${s.done?'done':''}" data-act="subtoggle"></div><span class="sub-txt ${s.done?'done':''}">${esc(s.text)}</span><button class="sub-edit" data-act="subedit" title="Edit">✎</button><button class="sub-del" data-act="subdel" title="Remove">✕</button></div>`;
+        return `<div class="sub" data-subid="${s.id}"><span class="sub-drag" title="Drag to reorder">⠿</span><div class="sub-chk ${s.done?'done':''}" data-act="subtoggle"></div>${subTextHTML(s)}<button class="sub-edit" data-act="subedit" title="Edit">✎</button><button class="sub-del" data-act="subdel" title="Remove">✕</button></div>`;
       }).join('')}
       <div class="sub-add"><input data-subadd="${g.id}" placeholder="Add a checklist item…"><button data-act="subaddbtn" title="Add">+</button></div>
     </div>`:'';
